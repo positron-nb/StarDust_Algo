@@ -83,7 +83,11 @@ pres.addSection({ title: "1 · Features & product understanding" });
   const s = pres.addSlide({ masterName: "AEGIS_CONTENT", sectionTitle: "1 · Features & product understanding" });
   s.addText("01  ·  SELECTED ALGOHUB FEATURES & PRODUCT UNDERSTANDING", { placeholder: "kicker" });
   s.addText("Delta AEGIS — Adaptive Exposure & Greeks Intelligence System", { placeholder: "title" });
-  text(s, "Know when the options market has changed — before committing to a trade.", 0.6, 1.5, 12.1, 0.4, { fontSize: 18, italic: true, color: BLUE });
+  text(s, "Know when the options market has changed — before you trade.", 0.6, 1.5, 7.1, 0.4, { fontSize: 18, italic: true, color: BLUE });
+  text(s, [
+    { text: "Team StarDust  ·  TM-4FFBEC6EF6E", options: { bold: true, color: TXT, breakLine: true } },
+    { text: "Abhishek Kumar Singh (Leader) · Abhinav Rai · Naman Singh · Gaurav Singh Rajpoot", options: { fontSize: 10.5, color: MUTED } },
+  ], 7.75, 1.4, 5.0, 0.62, { fontSize: 14, align: "right", valign: "middle", name: "team" });
 
   const cards = [
     { x: 0.6, title: "APIs", tag: "Programmatic trading · market data · execution", today: [
