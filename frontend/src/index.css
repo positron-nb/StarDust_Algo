@@ -1,0 +1,117 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  --color-ink-950: #07090c;
+  --color-ink-900: #0b0e12;
+  --color-ink-850: #0f1318;
+  --color-ink-800: #131920;
+  --color-ink-750: #182029;
+  --color-ink-700: #1f2833;
+  --color-ink-600: #2a3542;
+  --color-ink-500: #3b4757;
+
+  --color-fg: #e6ebf1;
+  --color-fg-muted: #93a0b1;
+  --color-fg-faint: #5f6b7b;
+
+  --color-signal: #5eb1ff;
+  --color-model: #a48bfa;
+  --color-pass: #2fbf71;
+  --color-review: #f2b33d;
+  --color-block: #f0524f;
+  --color-unknown: #8b93a7;
+  --color-sim: #e8a33c;
+  --color-hist: #6fa8ff;
+  --color-live: #34d399;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-ink-900 text-fg font-sans antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+  ::selection {
+    background: rgba(94, 177, 255, 0.3);
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #2a3542 transparent;
+  }
+}
+
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.panel {
+  @apply rounded-xl border border-ink-700/80 bg-ink-850;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.02) inset;
+}
+
+.label {
+  @apply text-[11px] font-medium uppercase tracking-[0.08em] text-fg-faint;
+}
+
+.fade-in {
+  animation: fadein 0.35s ease-out both;
+}
+@keyframes fadein {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.pulse-dot {
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+table.data {
+  @apply w-full border-collapse text-[12.5px];
+}
+table.data th {
+  @apply sticky top-0 z-10 bg-ink-850 px-2.5 py-2 text-left text-[10.5px] font-semibold uppercase tracking-wider text-fg-faint;
+  box-shadow: inset 0 -1px 0 #1f2833;
+}
+table.data td {
+  @apply border-b border-ink-750 px-2.5 py-1.5;
+}
+table.data tbody tr:hover td {
+  @apply bg-ink-800;
+}
+
+.recharts-cartesian-grid line {
+  stroke: #1c242e;
+}
+.recharts-text {
+  fill: #6b7787;
+  font-size: 11px;
+}
+.recharts-tooltip-wrapper {
+  outline: none;
+}

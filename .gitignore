@@ -1,0 +1,30 @@
+# secrets - AEGIS needs none, but never commit them
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# node / frontend
+node_modules/
+frontend/dist/
+pitch/build/node_modules/
+pitch/build/render/
+
+# runtime state
+data/aegis_audit.db
+data/*.db-journal
+docs/validation_run.log
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.claude/settings.local.json

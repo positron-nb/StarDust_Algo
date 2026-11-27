@@ -1,0 +1,528 @@
+{
+  "label": "SIMULATED - seeded scenarios calibrated to a real Delta snapshot; not exchange performance",
+  "generated_at": "2026-11-27T11:12:49.791148+00:00",
+  "runtime_s": 405.2,
+  "design": {
+    "seeds_per_scenario": 8,
+    "steps_per_run": 360,
+    "seconds_per_step": 5,
+    "warmup_steps": 120,
+    "static_thresholds": {
+      "rv": 114.20475705361216,
+      "atm_iv": 67.78652644206142,
+      "spread": 1.3271622759979178,
+      "depth": 3.902945944939989,
+      "surface_resid": 0.5475667210035671,
+      "d_atm_iv": 0.3394595772943515,
+      "d_rr25": 0.40382729634181863
+    },
+    "static_calibration_seeds": "900-907 (normal scenario, disjoint from test seeds)",
+    "background_regimes_rv": [
+      0.124,
+      0.276,
+      0.499,
+      0.947
+    ],
+    "trade_every_steps": 10,
+    "hold_steps": 30,
+    "trade": "sell 1500 contracts (1.5 BTC) of ~20-delta ~2-day put/call, alternating",
+    "policy_version": "936c9d084796"
+  },
+  "overall": {
+    "A_unmonitored": {
+      "step_precision": null,
+      "step_recall": 0.0,
+      "false_positive_rate": 0.0,
+      "false_positive_rate_excl_settle": 0.0,
+      "event_recall": 0.0,
+      "events": 40,
+      "median_latency_steps": null,
+      "p90_latency_steps": null,
+      "alarm_steps": 0
+    },
+    "B_static": {
+      "step_precision": 0.5401209347932668,
+      "step_recall": 0.690123198997703,
+      "false_positive_rate": 0.4180656663200119,
+      "false_positive_rate_excl_settle": 0.40234685759745425,
+      "event_recall": 1.0,
+      "events": 40,
+      "median_latency_steps": 1.0,
+      "p90_latency_steps": 20.1,
+      "alarm_steps": 6119
+    },
+    "C_aegis": {
+      "step_precision": 0.8372315035799522,
+      "step_recall": 0.7325120066819796,
+      "false_positive_rate": 0.10132224038032982,
+      "false_positive_rate_excl_settle": 0.0,
+      "event_recall": 0.9,
+      "events": 40,
+      "median_latency_steps": 2.0,
+      "p90_latency_steps": 5.5,
+      "alarm_steps": 4190
+    }
+  },
+  "market_anomaly_scenarios": {
+    "A_unmonitored": {
+      "step_precision": null,
+      "step_recall": 0.0,
+      "false_positive_rate": 0.0,
+      "false_positive_rate_excl_settle": 0.0,
+      "event_recall": 0.0,
+      "events": 32,
+      "median_latency_steps": null,
+      "p90_latency_steps": null,
+      "alarm_steps": 0
+    },
+    "B_static": {
+      "step_precision": 0.5188486536675951,
+      "step_recall": 0.8295724465558195,
+      "false_positive_rate": 0.4157573812580231,
+      "false_positive_rate_excl_settle": 0.3974387281960698,
+      "event_recall": 1.0,
+      "events": 32,
+      "median_latency_steps": 1.0,
+      "p90_latency_steps": 4.0,
+      "alarm_steps": 5385
+    },
+    "C_aegis": {
+      "step_precision": 0.8287292817679558,
+      "step_recall": 0.9798099762470309,
+      "false_positive_rate": 0.10943517329910141,
+      "false_positive_rate_excl_settle": 0.0,
+      "event_recall": 1.0,
+      "events": 32,
+      "median_latency_steps": 1.5,
+      "p90_latency_steps": 4.0,
+      "alarm_steps": 3982
+    }
+  },
+  "market_anomaly_note": "vol_shock, liquidity_vacuum, skew_dislocation, stale_feed + normal (false alarms). greeks_breach is a portfolio-limit scenario (a +3.5% spot trend); it is evaluated via greek_limit_violations.",
+  "per_scenario": {
+    "normal": {
+      "A_unmonitored": {
+        "step_precision": null,
+        "step_recall": null,
+        "false_positive_rate": 0.0,
+        "false_positive_rate_excl_settle": 0.0,
+        "event_recall": null,
+        "events": 0,
+        "median_latency_steps": null,
+        "p90_latency_steps": null,
+        "alarm_steps": 0
+      },
+      "B_static": {
+        "step_precision": 0.0,
+        "step_recall": null,
+        "false_positive_rate": 0.38229166666666664,
+        "false_positive_rate_excl_settle": 0.38229166666666664,
+        "event_recall": null,
+        "events": 0,
+        "median_latency_steps": null,
+        "p90_latency_steps": null,
+        "alarm_steps": 734
+      },
+      "C_aegis": {
+        "step_precision": null,
+        "step_recall": null,
+        "false_positive_rate": 0.0,
+        "false_positive_rate_excl_settle": 0.0,
+        "event_recall": null,
+        "events": 0,
+        "median_latency_steps": null,
+        "p90_latency_steps": null,
+        "alarm_steps": 0
+      }
+    },
+    "vol_shock": {
+      "A_unmonitored": {
+        "step_precision": null,
+        "step_recall": 0.0,
+        "false_positive_rate": 0.0,
+        "false_positive_rate_excl_settle": 0.0,
+        "event_recall": 0.0,
+        "events": 8,
+        "median_latency_steps": null,
+        "p90_latency_steps": null,
+        "alarm_steps": 0
+      },
+      "B_static": {
+        "step_precision": 0.6912474155754652,
+        "step_recall": 0.9950396825396826,
+        "false_positive_rate": 0.49122807017543857,
+        "false_positive_rate_excl_settle": 0.4346978557504873,
+        "event_recall": 1.0,
+        "events": 8,
+        "median_latency_steps": 1.0,
+        "p90_latency_steps": 1.0,
+        "alarm_steps": 1451
+      },
+      "C_aegis": {
+        "step_precision": 0.7336757153338225,
+        "step_recall": 0.9920634920634921,
+        "false_positive_rate": 0.3980263157894737,
+        "false_positive_rate_excl_settle": 0.0,
+        "event_recall": 1.0,
+        "events": 8,
+        "median_latency_steps": 1.0,
+        "p90_latency_steps": 1.0,
+        "alarm_steps": 1363
+      }
+    },
+    "liquidity_vacuum": {
+      "A_unmonitored": {
+        "step_precision": null,
+        "step_recall": 0.0,
+        "false_positive_rate": 0.0,
+        "false_positive_rate_excl_settle": 0.0,
+        "event_recall": 0.0,
+        "events": 8,
+        "median_latency_steps": null,
+        "p90_latency_steps": null,
+        "alarm_steps": 0
+      },
+      "B_static": {
+        "step_precision": 0.6420807453416149,
+        "step_recall": 0.9939903846153846,
+        "false_positive_rate": 0.42371323529411764,
+        "false_positive_rate_excl_settle": 0.4062992125984252,
+        "event_recall": 1.0,
+        "events": 8,
+        "median_latency_steps": 1.0,
+        "p90_latency_steps": 1.0,
+        "alarm_steps": 1288
+      },
+      "C_aegis": {
+        "step_precision": 0.9626168224299065,
+        "step_recall": 0.9903846153846154,
+        "false_positive_rate": 0.029411764705882353,
+        "false_positive_rate_excl_settle": 0.0,
+        "event_recall": 1.0,
+        "events": 8,
+        "median_latency_steps": 1.0,
+        "p90_latency_steps": 1.0,
+        "alarm_steps": 856
+      }
+    },
+    "skew_dislocation": {
+      "A_unmonitored": {
+        "step_precision": null,
+        "step_recall": 0.0,
+        "false_positive_rate": 0.0,
+        "false_positive_rate_excl_settle": 0.0,
+        "event_recall": 0.0,
+        "events": 8,
+        "median_latency_steps": null,
+        "p90_latency_steps": null,
+        "alarm_steps": 0
+      },
+      "B_static": {
+        "step_precision": 0.549889135254989,
+        "step_recall": 0.47692307692307695,
+        "false_positive_rate": 0.46136363636363636,
+        "false_positive_rate_excl_settle": 0.4400785854616896,
+        "event_recall": 1.0,
+        "events": 8,
+        "median_latency_steps": 1.0,
+        "p90_latency_steps": 1.2999999999999998,
+        "alarm_steps": 902
+      },
+      "C_aegis": {
+        "step_precision": 0.9050576752440106,
+        "step_recall": 0.9807692307692307,
+        "false_positive_rate": 0.1215909090909091,
+        "false_positive_rate_excl_settle": 0.0,
+        "event_recall": 1.0,
+        "events": 8,
+        "median_latency_steps": 2.0,
+        "p90_latency_steps": 3.3,
+        "alarm_steps": 1127
+      }
+    },
+    "stale_feed": {
+      "A_unmonitored": {
+        "step_precision": null,
+        "step_recall": 0.0,
+        "false_positive_rate": 0.0,
+        "false_positive_rate_excl_settle": 0.0,
+        "event_recall": 0.0,
+        "events": 8,
+        "median_latency_steps": null,
+        "p90_latency_steps": null,
+        "alarm_steps": 0
+      },
+      "B_static": {
+        "step_precision": 0.4633663366336634,
+        "step_recall": 0.9590163934426229,
+        "false_positive_rate": 0.3784916201117318,
+        "false_positive_rate_excl_settle": 0.3792016806722689,
+        "event_recall": 1.0,
+        "events": 8,
+        "median_latency_steps": 4.0,
+        "p90_latency_steps": 4.0,
+        "alarm_steps": 1010
+      },
+      "C_aegis": {
+        "step_precision": 0.7169811320754716,
+        "step_recall": 0.9344262295081968,
+        "false_positive_rate": 0.12569832402234637,
+        "false_positive_rate_excl_settle": 0.0,
+        "event_recall": 1.0,
+        "events": 8,
+        "median_latency_steps": 4.0,
+        "p90_latency_steps": 4.0,
+        "alarm_steps": 636
+      }
+    },
+    "greeks_breach": {
+      "A_unmonitored": {
+        "step_precision": null,
+        "step_recall": 0.0,
+        "false_positive_rate": 0.0,
+        "false_positive_rate_excl_settle": 0.0,
+        "event_recall": 0.0,
+        "events": 8,
+        "median_latency_steps": null,
+        "p90_latency_steps": null,
+        "alarm_steps": 0
+      },
+      "B_static": {
+        "step_precision": 0.6961852861035422,
+        "step_recall": 0.35960591133004927,
+        "false_positive_rate": 0.4468937875751503,
+        "false_positive_rate_excl_settle": 0.4468937875751503,
+        "event_recall": 1.0,
+        "events": 8,
+        "median_latency_steps": 20.5,
+        "p90_latency_steps": 95.49999999999999,
+        "alarm_steps": 734
+      },
+      "C_aegis": {
+        "step_precision": 1.0,
+        "step_recall": 0.14637579169598874,
+        "false_positive_rate": 0.0,
+        "false_positive_rate_excl_settle": 0.0,
+        "event_recall": 0.5,
+        "events": 8,
+        "median_latency_steps": 14.0,
+        "p90_latency_steps": 92.90000000000002,
+        "alarm_steps": 208
+      }
+    }
+  },
+  "by_background_regime": {
+    "0.124": {
+      "A_unmonitored": {
+        "step_precision": null,
+        "step_recall": 0.0,
+        "false_positive_rate": 0.0,
+        "false_positive_rate_excl_settle": 0.0,
+        "event_recall": 0.0,
+        "events": 5,
+        "median_latency_steps": null,
+        "p90_latency_steps": null,
+        "alarm_steps": 0
+      },
+      "B_static": {
+        "step_precision": 0.8905325443786982,
+        "step_recall": 0.5016666666666667,
+        "false_positive_rate": 0.04404761904761905,
+        "false_positive_rate_excl_settle": 0.003236245954692557,
+        "event_recall": 1.0,
+        "events": 5,
+        "median_latency_steps": 1.0,
+        "p90_latency_steps": 14.200000000000001,
+        "alarm_steps": 338
+      },
+      "C_aegis": {
+        "step_precision": 0.9171270718232044,
+        "step_recall": 0.83,
+        "false_positive_rate": 0.05357142857142857,
+        "false_positive_rate_excl_settle": 0.0,
+        "event_recall": 1.0,
+        "events": 5,
+        "median_latency_steps": 3.0,
+        "p90_latency_steps": 7.6000000000000005,
+        "alarm_steps": 543
+      },
+      "runs": 6
+    },
+    "0.276": {
+      "A_unmonitored": {
+        "step_precision": null,
+        "step_recall": 0.0,
+        "false_positive_rate": 0.0,
+        "false_positive_rate_excl_settle": 0.0,
+        "event_recall": 0.0,
+        "events": 5,
+        "median_latency_steps": null,
+        "p90_latency_steps": null,
+        "alarm_steps": 0
+      },
+      "B_static": {
+        "step_precision": 0.8892128279883382,
+        "step_recall": 0.5033003300330033,
+        "false_positive_rate": 0.045563549160671464,
+        "false_positive_rate_excl_settle": 0.0016666666666666668,
+        "event_recall": 1.0,
+        "events": 5,
+        "median_latency_steps": 1.0,
+        "p90_latency_steps": 103.00000000000001,
+        "alarm_steps": 343
+      },
+      "C_aegis": {
+        "step_precision": 0.8560747663551402,
+        "step_recall": 0.7557755775577558,
+        "false_positive_rate": 0.09232613908872901,
+        "false_positive_rate_excl_settle": 0.0,
+        "event_recall": 1.0,
+        "events": 5,
+        "median_latency_steps": 3.0,
+        "p90_latency_steps": 12.400000000000002,
+        "alarm_steps": 535
+      },
+      "runs": 6
+    },
+    "0.499": {
+      "A_unmonitored": {
+        "step_precision": null,
+        "step_recall": 0.0,
+        "false_positive_rate": 0.0,
+        "false_positive_rate_excl_settle": 0.0,
+        "event_recall": 0.0,
+        "events": 15,
+        "median_latency_steps": null,
+        "p90_latency_steps": null,
+        "alarm_steps": 0
+      },
+      "B_static": {
+        "step_precision": 0.8389982110912343,
+        "step_recall": 0.5148188803512623,
+        "false_positive_rate": 0.07205764611689351,
+        "false_positive_rate_excl_settle": 0.012141280353200883,
+        "event_recall": 1.0,
+        "events": 15,
+        "median_latency_steps": 1.0,
+        "p90_latency_steps": 44.59999999999999,
+        "alarm_steps": 1118
+      },
+      "C_aegis": {
+        "step_precision": 0.7965895249695494,
+        "step_recall": 0.7178924259055982,
+        "false_positive_rate": 0.13370696557245795,
+        "false_positive_rate_excl_settle": 0.0,
+        "event_recall": 0.8666666666666667,
+        "events": 15,
+        "median_latency_steps": 2.0,
+        "p90_latency_steps": 4.0,
+        "alarm_steps": 1642
+      },
+      "runs": 18
+    },
+    "0.947": {
+      "A_unmonitored": {
+        "step_precision": null,
+        "step_recall": 0.0,
+        "false_positive_rate": 0.0,
+        "false_positive_rate_excl_settle": 0.0,
+        "event_recall": 0.0,
+        "events": 15,
+        "median_latency_steps": null,
+        "p90_latency_steps": null,
+        "alarm_steps": 0
+      },
+      "B_static": {
+        "step_precision": 0.4076388888888889,
+        "step_recall": 1.0,
+        "false_positive_rate": 1.0,
+        "false_positive_rate_excl_settle": 1.0,
+        "event_recall": 1.0,
+        "events": 15,
+        "median_latency_steps": 0.0,
+        "p90_latency_steps": 0.0,
+        "alarm_steps": 4320
+      },
+      "C_aegis": {
+        "step_precision": 0.8462585034013606,
+        "step_recall": 0.7064168086314594,
+        "false_positive_rate": 0.088315748339195,
+        "false_positive_rate_excl_settle": 0.0,
+        "event_recall": 0.8666666666666667,
+        "events": 15,
+        "median_latency_steps": 2.0,
+        "p90_latency_steps": 4.0,
+        "alarm_steps": 1470
+      },
+      "runs": 18
+    }
+  },
+  "trading": {
+    "A_unmonitored": {
+      "trades_executed": 929,
+      "total_pnl_usd": -46667.5817,
+      "stress_trades": 411,
+      "stress_pnl_usd": -16575.2254,
+      "stress_cvar5_usd": -323.46000952380956,
+      "worst_trade_usd": -1984.7304,
+      "missed_calm_trades": 0,
+      "missed_calm_profitable": 0,
+      "forgone_calm_pnl_usd": 0.0
+    },
+    "B_static": {
+      "trades_executed": 328,
+      "total_pnl_usd": -14849.630599999999,
+      "stress_trades": 91,
+      "stress_pnl_usd": -897.75,
+      "stress_cvar5_usd": -229.74,
+      "worst_trade_usd": -1984.7304,
+      "missed_calm_trades": 281,
+      "missed_calm_profitable": 36,
+      "forgone_calm_pnl_usd": -16140.4757
+    },
+    "C_aegis_pass_only": {
+      "trades_executed": 484,
+      "total_pnl_usd": -28733.352500000005,
+      "stress_trades": 70,
+      "stress_pnl_usd": -2011.9500000000003,
+      "stress_cvar5_usd": -296.55000000000007,
+      "worst_trade_usd": -1984.7304,
+      "missed_calm_trades": 104,
+      "missed_calm_profitable": 9,
+      "forgone_calm_pnl_usd": -3370.9538000000002
+    },
+    "C_aegis_review_executes": {
+      "trades_executed": 642,
+      "total_pnl_usd": -33503.9536,
+      "stress_trades": 195,
+      "stress_pnl_usd": -6202.801100000001,
+      "stress_cvar5_usd": -275.28776000000005,
+      "worst_trade_usd": -1984.7304,
+      "missed_calm_trades": 71,
+      "missed_calm_profitable": 6,
+      "forgone_calm_pnl_usd": -2791.2038
+    },
+    "execution_cost_estimation": {
+      "n": 929,
+      "book_walk_mae_volpts": 0.3356238291201023,
+      "mark_as_price_mae_volpts": 0.8289905829343026,
+      "note": "error predicting the executable sell VWAP 5 s later; 'mark' assumes the mark price is executable"
+    },
+    "execution_feasibility": {
+      "proposed": 960,
+      "entry_not_executable": 31,
+      "exit_not_fillable_in_visible_depth": 0,
+      "exit_unfillable_by_system": {
+        "A_unmonitored": 0,
+        "B_static": 0,
+        "C_aegis_pass_only": 0
+      }
+    },
+    "greek_limit_violations": {
+      "proposed_trades_violating_limits": 178,
+      "blocked_by_C": 178,
+      "blocked_by_B": 178,
+      "blocked_by_A": 0
+    }
+  }
+}

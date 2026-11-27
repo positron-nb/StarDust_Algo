@@ -1,0 +1,18 @@
+# Delta AEGIS: 3-Minute Live Demo Script
+
+**Setup (before judges arrive, about 1 min):** run `powershell -ExecutionPolicy Bypass -File .\start.ps1` (or `./start.sh`), open http://localhost:8000 full-screen and select **BTC**. The backend starts in DEMO mode on the *Normal market conditions* scenario (seed 7) with the warm-up already fast-forwarded. Everything on screen is labelled **SIMULATED**. Optional backup: keep `pitch/DELTA_AEGIS_PITCH.pdf` open in another window.
+
+> Reset to the exact demo state at any time with **Replay & Validation → Normal market conditions → Load** (seed 7).
+
+| Time | Screen | Do | Say |
+|---|---|---|---|
+| **0:00–0:30** | Command Center | Point at the market-state ring (≈20, CALM) and the BTC/ETH cards. | "Delta's API already gives us every raw field: Greeks, IV, books, OI. The hard part is judgement: has the market changed versus history, what will this order *really* cost, and what does it do to my book? Delta rejects orders that break hard limits. AEGIS works earlier and explains *why*. It never predicts prices and never places orders." |
+| **0:30–1:00** | Surface Intelligence → Liquidity | Show the SVI heatmap (hatched = no quotes, never extrapolated), then the smile. Click Liquidity to show the L2 ladder and the fill table. | "Each expiry gets an SVI smile from a parity-implied forward, so we can see skew, term structure and single contracts whose IV is off their own smile. On liquidity we walk the real book: mark price is not an executable price." |
+| **1:00–1:30** | Trade Preflight | Click **Demo trade** (sell 1,500 × ~20Δ 2-day put), then **Analyse**. | "Normal conditions: **PASS**, risk about 23. Execution costs about eight dollars against mid and the Greeks stay inside my limits. This bar chart shows exactly which components contributed." |
+| **1:30–2:00** | Top bar | **Inject → Volatility shock**, then click **+30s** three times. Watch the state badge turn red. | "Now a crash: spot down about 3%, front IV up 17 points, spreads nearly triple. The market state flips to EXTREME STRESS within one or two updates (5–10 s of market time). ADWIN then timestamps which feature distributions changed." |
+| **2:00–2:30** | Trade Preflight | Click **Analyse** again on the same trade. Scroll to **Explanation** and **Before vs. now**. | "Same trade, now **BLOCK**, risk 77. What changed: ATM IV +28σ, spread +19σ, depth −8σ versus baseline, with the ADWIN timestamps. Which rules fired: post-trade delta $133k against a $60k limit, plus *extreme stress*. Approve is disabled for BLOCK: the deterministic policy always wins over the model." |
+| **2:30–3:00** | Replay & Validation → Audit & Settings | Show the validation bars and the by-regime table. Open Audit, select the BLOCK record, click **Reproduce decision from snapshot**. | "In 48 seeded runs calibrated to real Delta data, static thresholds fire on every step in a turbulent regime. AEGIS stays near zero while catching every event. These are simulated results, and we say so. Every decision is hash-chained and reproducible bit-for-bit from its stored snapshot." |
+
+**If something goes wrong:** the WebSocket indicator in the top bar falls back to polling automatically. Run `Load` on the scenario to reset. The before/after numbers on slide 4 come from audit records reproduced by exactly this flow.
+
+**Optional 20-second extra (if time allows):** click **Live data** in the top bar. AEGIS switches to read-only public Delta India data: 709 BTC options, live L2 books, WebSocket heartbeat. Point out that the first preflight returns **REVIEW (model confidence)**, because the live baseline is still warming up. That is the fail-safe working. Click **Demo** to return.
