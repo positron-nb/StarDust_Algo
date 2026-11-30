@@ -119,7 +119,7 @@ pres.addSection({ title: "1 · Features & product understanding" });
   panel(s, 0.6, 5.55, 12.15, 1.15, { fill: PANEL });
   [["709", "live BTC option contracts across 7 expiries, from Delta India's public API", 0.85],
    ["<1e-4", "median error: Delta's Greeks match Black-Scholes per 1 BTC (305 contracts)", 4.85],
-   ["6", "public WebSocket channels captured live and parsed (ticker, ob_l1/l2, mark, spot, heartbeat)", 9.0]].forEach(([b, l, x]) => {
+   ["5", "public WebSocket channels captured live and parsed (ticker, ob_l1, ob_l2, mark_price, spot_price)", 9.0]].forEach(([b, l, x]) => {
     const wide = b.length > 3;
     text(s, b, x, 5.6, wide ? 1.5 : 0.9, 1.05, { fontSize: 28, bold: true, color: GREEN, fontFace: "Consolas", valign: "middle" });
     text(s, l, x + (wide ? 1.55 : 0.95), 5.6, wide ? 2.2 : 2.75, 1.05, { fontSize: 12, color: MUTED, valign: "middle" });
@@ -129,7 +129,7 @@ pres.addSection({ title: "1 · Features & product understanding" });
     "We chose APIs and Trade Data because options risk intelligence needs two things: the live option chain and order book, and a memory of what normal looks like. " +
     "Delta's APIs already expose everything we need: Greeks, bid, ask and mark IV, open interest, L1 and L2 books, mark and spot prices, and product disruption events. Orders are protected by exchange-side checks such as margin and options Greek limits. " +
     "Trade Data and the public candle API provide history, including mark-price and OI series. " +
-    "We verified this hands-on. We pulled 709 live BTC option contracts and captured six WebSocket channels. We also re-priced 305 options to confirm Delta's Greeks are Black-Scholes per one BTC, with vega per vol point and theta per day. " +
+    "We verified this hands-on. We pulled 709 live BTC option contracts and captured five public WebSocket channels plus the heartbeat. We also re-priced 305 options to confirm Delta's Greeks are Black-Scholes per one BTC, with vega per vol point and theta per day. " +
     "We did not pick Trading Bot: its TradingView webhook cannot trade option symbols. Algo Builder and API Copilot already cover strategy building and coding help."
   );
 }
@@ -157,7 +157,7 @@ pres.addSection({ title: "2 · Problem & product gap" });
 
   const ev = [
     ["87.7%", "of individual Indian equity-F&O traders lost money in FY26. Costs alone turned ~4.4 lakh of them from gross profit to net loss. (SEBI; equity F&O context, not Delta data)", AMBER],
-    ["12%→95%", "range of realised-vol regimes in REAL Delta BTC data over 83 days. 42% of the latest 17 days looked unlike any earlier period. (our analysis)", BLUE],
+    ["12%→95%", "median realised vol of the 4 regimes found in REAL Delta BTC data (83 days). In walk-forward tests, 42% of hours in the latest 17-day block fell outside the historical model's range. (our analysis)", BLUE],
     ["2.5×", "smaller error in the executable price from walking the order book than from trusting mark (0.34 vs 0.83 vol pts; SIMULATED, calibrated to a real Delta book)", GREEN],
   ];
   ev.forEach(([big, label, col], i) => {
@@ -278,7 +278,7 @@ pres.addSection({ title: "4 · Real-world use case" });
     [cell("09:11:30", { color: H.muted }), cell(`BLOCK · ${a.score.toFixed(0)}`, { bold: true, color: H.red }), cell("EXTREME STRESS", { color: H.red }), cell(`${a.atm_iv.toFixed(1)}%  (+${a.z.atm_iv}σ)`), cell(`${a.spread.toFixed(2)}  (+${a.z.spread}σ)`), cell(`$${a.cost.toFixed(0)}`), cell(`$${(a.post_delta / 1000).toFixed(0)}k`, { color: H.red })],
   ];
   s.addTable(rows, { x: 4.7, y: 5.38, w: 8.05, colW: [0.85, 1.05, 1.45, 1.3, 1.35, 0.85, 1.2], rowH: 0.36, border: { type: "solid", pt: 0.5, color: "263040" }, fill: { color: BG }, valign: "middle", margin: 0.05, objectName: "before-after-table" });
-  s.addText("Audit records #19 and #21 from the running prototype (demo/DEMO_SCRIPT.md reproduces this flow). Policy 936c9d084796.", { placeholder: "refs" });
+  s.addText("Recorded from the running prototype: scenario 'normal', seed 7, inject vol shock, +90 s (demo/DEMO_SCRIPT.md; numbers in pitch/build/usecase_numbers.json). Policy 936c9d084796.", { placeholder: "refs" });
   s.addNotes(
     "Here is the user journey from our working prototype. The trader holds a short strangle and wants to sell one and a half BTC of the two-day 60,000 put. " +
     "At 09:10 AEGIS says PASS with a risk indicator of 23. The market is calm, execution cost against mid is about eight dollars, and Greeks stay inside limits. " +
@@ -357,7 +357,7 @@ pres.addSection({ title: "6 · Expected impact & value" });
 {
   const s = pres.addSlide({ masterName: "AEGIS_CONTENT", sectionTitle: "6 · Expected impact & value" });
   s.addText("06  ·  EXPECTED IMPACT & VALUE", { placeholder: "kicker" });
-  s.addText("Fewer false alarms, early warnings, and decisions a trader can audit", { placeholder: "title" });
+  s.addText("Same detection, far fewer false alarms, and decisions a trader can audit", { placeholder: "title" });
   const reg = V.by_background_regime;
   const keys = Object.keys(reg);
   const labels = keys.map((k) => `${(Number(k) * 100).toFixed(0)}% RV`);
@@ -385,14 +385,15 @@ pres.addSection({ title: "6 · Expected impact & value" });
   });
   const t = V.trading;
   const lossCut = 1 - t.C_aegis_pass_only.stress_pnl_usd / t.A_unmonitored.stress_pnl_usd;
+  const lossCutB = 1 - t.B_static.stress_pnl_usd / t.A_unmonitored.stress_pnl_usd;
   const skipRatio = t.B_static.missed_calm_trades / t.C_aegis_pass_only.missed_calm_trades;
   const ec = t.execution_cost_estimation, gl = t.greek_limit_violations;
   panel(s, 7.2, 1.6, 5.55, 3.0);
   text(s, "Tested (SIMULATED · 48 seeded runs · calibrated to real Delta data)", 7.45, 1.72, 5.1, 0.32, { fontSize: 13, bold: true, color: SIM });
   text(s, [
-    { text: `${(lossCut * 100).toFixed(0)}% lower stress-window losses than trading unmonitored, while skipping ${skipRatio.toFixed(1)}× fewer calm trades than static thresholds`, options: { bullet: { indent: 14 }, breakLine: true } },
+    { text: `${(lossCut * 100).toFixed(0)}% lower stress-window losses than trading unmonitored. Static thresholds cut ${(lossCutB * 100).toFixed(0)}%, but by skipping ${skipRatio.toFixed(1)}× more calm trades`, options: { bullet: { indent: 14 }, breakLine: true } },
     { text: `${(ec.mark_as_price_mae_volpts / ec.book_walk_mae_volpts).toFixed(1)}× more accurate execution-cost estimate than assuming mark is executable`, options: { bullet: { indent: 14 }, breakLine: true } },
-    { text: `${gl.blocked_by_C}/${gl.proposed_trades_violating_limits} Greek-limit-breaching trades blocked; stale data always fails closed`, options: { bullet: { indent: 14 }, breakLine: true } },
+    { text: `${gl.blocked_by_C}/${gl.proposed_trades_violating_limits} Greek-limit-breaching trades blocked (hard limits, shared with the static baseline); stale data always fails closed`, options: { bullet: { indent: 14 }, breakLine: true } },
     { text: "Honest limit: the worst single trade is unchanged. AEGIS warns; it does not predict.", options: { bullet: { indent: 14 }, color: MUTED } },
   ], 7.45, 2.1, 5.1, 2.4, { fontSize: 13, paraSpaceAfter: 5 });
   panel(s, 7.2, 4.78, 2.7, 1.92, { fill: BLUE, transparency: 90 });
@@ -402,8 +403,8 @@ pres.addSection({ title: "6 · Expected impact & value" });
   s.addText("Results: docs/VALIDATION_REPORT.md (python -m replay_engine.evaluate). False-alarm rate excludes the 60-step post-event realised-vol window. Simulated, not exchange performance.", { placeholder: "refs" });
   s.addNotes(
     "Impact, separating what we tested from what we target. All tested numbers come from 48 seeded simulation runs calibrated to real Delta data. We wrote both the scenarios and the detector, so these show relative behaviour, not live performance. " +
-    "Both static thresholds and AEGIS catch every injected market event. The difference is false alarms. In a calm regime fixed thresholds are fine, but in the turbulent regime we found in real BTC history they fire on every single step. AEGIS learns what is normal per regime and stays near zero, with alarm precision rising from 52 to 83 percent. It is about two seconds slower at the median, and we report that. " +
-    "Gating cut stress-window losses by 88 percent versus trading unmonitored, while skipping far fewer calm trades than static thresholds. Book-walk cost estimates are 2.5 times more accurate than trusting mark. " +
+    "Both static thresholds and AEGIS catch every injected market event. The difference is false alarms. In a calm regime fixed thresholds are fine, but in the turbulent regime we found in real BTC history they fire on every single step. AEGIS learns what is normal per regime and stays near zero, with alarm precision rising from 52 to 83 percent. It is about two and a half seconds slower at the median, and we report that. " +
+    "Gating cut stress-window losses by 88 percent versus trading unmonitored. Static thresholds cut 95 percent, but only by skipping 2.7 times more calm trades, almost all in the turbulent regime. Book-walk cost estimates are 2.5 times more accurate than trusting mark. " +
     "For Delta, every preflight consumes the chain, L2 and history, so AEGIS drives API and Trade Data adoption and makes options automation safer. Pilot targets are listed separately because we have not measured them yet."
   );
 }

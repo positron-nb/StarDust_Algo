@@ -112,7 +112,7 @@ Results on 27 Nov 2026: **55 passed**; frontend lint 0 errors (3 warnings about 
 - **Real data:** Delta's API Greeks match Black-Scholes (r = 0) per 1 BTC with median relative error ≈ 1e-4 across 305 contracts. SVI fits all 7 real BTC expiries (RMSE 0.16–0.90 vol pts). The GMM finds 4 real realised-vol regimes (≈12/28/50/95%).
 - **Simulated** (48 seeded runs, calibrated to real Delta data):
   - Market-anomaly events: 100% detected by both static thresholds and AEGIS. Alarm precision 52% → 83%. False-positive rate excluding the post-event window 40% → 0%. Median latency 7.5 s (static 5 s).
-  - 88% lower stress-window losses than unmonitored trading, while skipping 2.7× fewer calm trades than static thresholds.
+  - 88% lower stress-window losses than unmonitored trading. Static thresholds cut 95%, but only by skipping 2.7× more calm trades (mostly in the turbulent regime).
   - Book-walk cost estimate 2.5× more accurate than assuming mark is executable.
 - Honest negatives (worst trade unchanged, slower median, Greeks-breach trends caught by limits rather than the anomaly model): [VALIDATION_REPORT.md](docs/VALIDATION_REPORT.md).
 
