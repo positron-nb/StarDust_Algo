@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Delta AEGIS – Complete Project Guide (Team StarDust)</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 18mm 15mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Calibri, Arial, sans-serif; font-size: 10.6pt; line-height: 1.5; color: #1b1f24; margin: 0; }
+  h1 { font-size: 26pt; margin: 0 0 6px; color: #0b1a2e; }
+  h2 { font-size: 16pt; color: #0b3d6e; border-bottom: 2px solid #d7e3f1; padding-bottom: 4px; margin: 26px 0 10px; page-break-after: avoid; }
+  h3 { font-size: 12.4pt; color: #12324f; margin: 16px 0 6px; page-break-after: avoid; }
+  h4 { font-size: 11pt; margin: 12px 0 4px; color: #1b1f24; page-break-after: avoid; }
+  p { margin: 6px 0; }
+  ul, ol { margin: 4px 0 8px; padding-left: 20px; }
+  li { margin: 2px 0; }
+  code, .mono { font-family: Consolas, "Courier New", monospace; font-size: 9.6pt; background: #f1f4f8; padding: 0 3px; border-radius: 3px; }
+  pre { font-family: Consolas, monospace; font-size: 9.2pt; background: #f4f6f9; border: 1px solid #dde3ea; border-radius: 6px; padding: 8px 10px; white-space: pre-wrap; page-break-inside: avoid; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0 10px; font-size: 9.6pt; page-break-inside: avoid; }
+  th, td { border: 1px solid #d3dbe4; padding: 4px 6px; text-align: left; vertical-align: top; }
+  th { background: #eaf1f8; color: #0b3d6e; }
+  .simple { background: #fff8e6; border-left: 4px solid #e8a33c; padding: 7px 10px; margin: 8px 0; border-radius: 4px; page-break-inside: avoid; }
+  .simple b.t { color: #9a5d00; }
+  .say { background: #eaf6ef; border-left: 4px solid #2f9f63; padding: 7px 10px; margin: 8px 0; border-radius: 4px; page-break-inside: avoid; }
+  .say b.t { color: #1b6e40; }
+  .warn { background: #fdecec; border-left: 4px solid #d6453f; padding: 7px 10px; margin: 8px 0; border-radius: 4px; page-break-inside: avoid; }
+  .formula { background: #eef3fb; border: 1px solid #c9d8ee; border-radius: 6px; padding: 6px 10px; font-family: Cambria, "Times New Roman", serif; font-size: 11.5pt; margin: 6px 0; page-break-inside: avoid; }
+  .cover { height: 250mm; display: flex; flex-direction: column; justify-content: center; page-break-after: always; }
+  .cover .tag { color: #0b6ed8; font-size: 13pt; font-weight: 600; letter-spacing: .08em; }
+  .cover .sub { font-size: 14pt; color: #3a4654; margin-top: 8px; }
+  .cover .box { margin-top: 28px; border: 1px solid #d3dbe4; border-radius: 8px; padding: 14px 16px; font-size: 10.8pt; }
+  .toc ol { columns: 2; column-gap: 30px; font-size: 10.4pt; }
+  .pb { page-break-before: always; }
+  .pill { display: inline-block; padding: 0 7px; border-radius: 9px; font-weight: 700; font-size: 9pt; }
+  .pass { background: #dff3e8; color: #1b7a46; } .review { background: #fff1d6; color: #9a6200; } .block { background: #fde0df; color: #b3261e; }
+  .prompt { border: 2px dashed #0b6ed8; border-radius: 8px; padding: 10px 12px; background: #f7fbff; font-family: Consolas, monospace; font-size: 9.3pt; white-space: pre-wrap; }
+  .small { font-size: 9pt; color: #55616e; }
+</style>
+</head>
+<body>
+
+<!-- ================================================================ COVER -->
+<div class="cover">
+  <div class="tag">TEAM STARDUST · TM-4FFBEC6EF6E · TECHFEST 2026–27 FINALIST</div>
+  <h1>Delta AEGIS — Complete Project Guide</h1>
+  <div class="sub">Adaptive Exposure &amp; Greeks Intelligence System<br>
+  <i>"Know when the options market has changed — before you trade."</i></div>
+  <div class="box">
+    <b>Is guide ka maqsad:</b> project ki har cheez — problem, finance concepts, har module ka math, code structure,
+    validation numbers, demo aur judge ke sawaal — itni detail mein samjhana ki aap judges ke saamne kisi bhi
+    hisse ko confidently explain aur defend kar sako.<br><br>
+    <b>Kaise padhein:</b> Har section mein teen tarah ke boxes hain:
+    <ul>
+      <li><span style="background:#fff8e6;padding:0 4px">Peela box</span> = <b>Simple words mein</b> (Hinglish explanation)</li>
+      <li><span style="background:#eaf6ef;padding:0 4px">Hara box</span> = <b>Judge ko ye bolo</b> (ready English lines)</li>
+      <li><span style="background:#fdecec;padding:0 4px">Laal box</span> = <b>Dhyaan rakho</b> (honest limits, galat claim mat karna)</li>
+    </ul>
+    <b>Team:</b> Abhishek Kumar Singh (Leader) · Abhinav Rai · Naman Singh · Gaurav Singh Rajpoot<br>
+    <b>Code:</b> github.com/positron-nb/StarDust_Algo (private) · <b>Pitch:</b> pitch/DELTA_AEGIS_PITCH.pdf
+  </div>
+</div>
+
+<!-- ================================================================ TOC -->
+<h2>Contents</h2>
+<div class="toc"><ol>
+  <li>30-second pitch &amp; one-page summary</li>
+  <li>Competition context — kya maanga gaya tha</li>
+  <li>Finance basics jo aapko pata hone chahiye</li>
+  <li>The problem &amp; the product gap</li>
+  <li>What AEGIS does (big picture)</li>
+  <li>System architecture &amp; folder walkthrough</li>
+  <li>Data layer — Delta APIs, WebSocket, labels</li>
+  <li>Module 1 — Volatility surface (SVI)</li>
+  <li>Module 2 — Liquidity intelligence</li>
+  <li>Module 3 — Regime &amp; drift detection (ADWIN, GMM)</li>
+  <li>Module 4 — Greeks &amp; stress engine</li>
+  <li>Module 5 — Baselines &amp; anomaly detection</li>
+  <li>Module 6 — Risk policy engine (PASS/REVIEW/BLOCK)</li>
+  <li>Audit trail, reproducibility &amp; safety</li>
+  <li>Simulator &amp; the 6 scenarios</li>
+  <li>Backend API &amp; DEMO / LIVE modes</li>
+  <li>Frontend — 7 screens</li>
+  <li>Validation — method &amp; results</li>
+  <li>Real-data findings</li>
+  <li>The live demo (3 minutes)</li>
+  <li>Judge Q&amp;A — 20 sawaal</li>
+  <li>Limitations &amp; roadmap</li>
+  <li>Numbers cheat-sheet</li>
+  <li>How to run &amp; test</li>
+  <li>Glossary</li>
+  <li>Copy-paste prompt for ChatGPT</li>
+</ol></div>
+
+<!-- ================================================================ 1 -->
+<h2>1. 30-second pitch &amp; one-page summary</h2>
+<div class="say"><b class="t">30-second pitch (yaad kar lo):</b><br>
+"Delta's API already gives an options trader every raw number — Greeks, implied volatility, order books, open interest.
+What it doesn't give is judgement. Before placing an options trade, a trader must know: has the volatility surface
+moved abnormally, is the visible liquidity real, has the market regime changed, what does this trade do to my
+portfolio, and is the data even fresh? Delta's exchange checks only answer 'is this order allowed?' at submission.
+AEGIS answers 'is this trade suitable right now, compared with history and my own risk policy — and why?'
+<i>before</i> the order. It returns PASS, REVIEW or BLOCK with a full explanation and an audit trail. It never
+predicts prices and never places orders."</div>
+
+<table>
+<tr><th style="width:28%">Item</th><th>Answer</th></tr>
+<tr><td>Product name</td><td>Delta AEGIS — Adaptive Exposure &amp; Greeks Intelligence System</td></tr>
+<tr><td>Category</td><td>AI-powered pre-trade options risk intelligence (decision support, not a trading bot)</td></tr>
+<tr><td>AlgoHub features chosen</td><td><b>APIs</b> + <b>Trade Data</b></td></tr>
+<tr><td>Core output</td><td><span class="pill pass">PASS</span> <span class="pill review">REVIEW</span> <span class="pill block">BLOCK</span> + 0–100 risk indicator + explanation + audit record</td></tr>
+<tr><td>AI / ML used</td><td>ADWIN online drift detection (River), Gaussian Mixture regime model, Isolation Forest novelty, SVI surface fitting, robust statistics</td></tr>
+<tr><td>Kya NAHI karta</td><td>Price prediction, buy/sell signals, natural-language strategy banana, order place/liquidate karna</td></tr>
+<tr><td>Stack</td><td>Python 3.12, FastAPI, NumPy/SciPy, scikit-learn, River, SQLite · React 19 + TypeScript + Vite + Tailwind + Recharts</td></tr>
+<tr><td>Status</td><td>Working prototype · 55 automated tests pass · DEMO (simulated) + LIVE (real Delta public data) modes</td></tr>
+</table>
+
+<!-- ================================================================ 2 -->
+<h2>2. Competition context — kya maanga gaya tha</h2>
+<ul>
+  <li><b>Challenge:</b> Delta Exchange ke AlgoHub ke 6 features (Algo Marketplace, Algo Builder, API Copilot, Trading Bot, APIs, Trade Data) mein se 1–2 choose karo, ek real F&amp;O trader problem dhundho, aur ek AI-assisted naya capability design karo.</li>
+  <li><b>Avoid:</b> Delta khud natural-language strategy creation, backtesting aur "trading intelligence" bana raha hai — isliye humne NL strategy bot / chatbot / buy-sell signal generator NAHI banaya.</li>
+  <li><b>Round 1 scoring:</b> Product understanding 15 · Problem relevance 20 · Innovation &amp; AI 25 · Technical feasibility 15 · Real-world use case 15 · Presentation 10.</li>
+  <li><b>Finals (15–18 Dec, IIT Bombay):</b> working prototype banana aur demonstrate karna — hamara prototype already ready hai.</li>
+</ul>
+<h3>Humne APIs + Trade Data hi kyun chuna?</h3>
+<ul>
+  <li><b>APIs</b> = live option chain (Greeks, bid/ask/mark IV, OI), L1/L2 order books, trades, mark &amp; spot price, product disruption events. Options intelligence ke liye ye raw material hai.</li>
+  <li><b>Trade Data</b> = history. "Normal kya hai" ye samajhne ke liye history chahiye. Plus public candle API (<code>MARK:</code>, <code>OI:</code>, <code>FUNDING:</code> prefixes).</li>
+  <li><b>Trading Bot kyun nahi:</b> Delta ka TradingView webhook option symbols (C-/P-) trade hi nahi karta, sirf market orders bhejta hai — options product ke liye fit nahi.</li>
+  <li><b>Algo Builder / API Copilot kyun nahi:</b> ye already strategy building aur code help cover karte hain. API Copilot ke docs khud kehte hain ki wo real-time trade monitoring nahi karta.</li>
+</ul>
+
+<!-- ================================================================ 3 -->
+<h2 class="pb">3. Finance basics jo aapko pata hone chahiye</h2>
+<h3>3.1 Option kya hai</h3>
+<p><b>Call option</b> = right to buy underlying at strike K by expiry. <b>Put option</b> = right to sell. Delta India pe BTC options ka symbol aisa hota hai: <code>P-BTC-60000-291126</code> = Put, BTC, strike 60,000, expiry 29 Nov 2026. Ek contract = <b>0.001 BTC</b> (contract_value). Settlement 12:00 UTC on expiry day (humne <code>/v2/products</code> se verify kiya).</p>
+<ul>
+  <li><b>OTM (out-of-the-money):</b> call with K &gt; spot, put with K &lt; spot. <b>ATM:</b> K ≈ spot.</li>
+  <li><b>Premium / mark price:</b> option ki keemat. Delta ka <i>mark price</i> order book ke bid/ask ka average hota hai (impact size ke liye), ek band ke andar. Mark price ≠ jis price pe aap actually trade kar paoge.</li>
+  <li><b>Bid/ask spread:</b> best buy price vs best sell price ka gap. Options mein ye bada hota hai — ye trading cost hai.</li>
+  <li><b>Order book (L1/L2):</b> L1 = best bid/ask. L2 = multiple price levels with sizes. Bada order kai levels "kha" leta hai → average price (VWAP) worse hota hai = <b>slippage</b>.</li>
+  <li><b>Open Interest (OI):</b> kitne contracts abhi open hain.</li>
+</ul>
+<h3>3.2 Implied Volatility (IV)</h3>
+<p>Black-Scholes formula mein ek hi unknown hota hai — volatility. Market price se jo volatility "nikalti" hai wo IV hai. IV = market ka future movement ka expectation. Delta API IV decimal mein deta hai (0.49 = 49%). <b>1 vol point</b> = IV mein 1% ka absolute change.</p>
+<p><b>Realised volatility (RV):</b> actual price movement se calculate ki gayi volatility (returns ka standard deviation, annualised).</p>
+<h3>3.3 Volatility smile, skew, term structure, surface</h3>
+<ul>
+  <li><b>Smile:</b> ek expiry ke liye IV vs strike plot — usually U-shape ya tilted.</li>
+  <li><b>Skew / 25Δ Risk Reversal (RR25):</b> IV(25-delta call) − IV(25-delta put). Negative = puts mehngi (crash ka darr).</li>
+  <li><b>Butterfly (BF25):</b> wings ki IV ka average − ATM IV (smile kitni curved hai).</li>
+  <li><b>Term structure:</b> ATM IV vs expiry. Normally far expiry ka IV zyada/flat; agar near-term IV &gt; far-term = <b>inverted</b> (stress signal).</li>
+  <li><b>Surface:</b> sab expiries × sab strikes ka IV = 3D surface. Hum isse heatmap mein dikhate hain.</li>
+</ul>
+<h3>3.4 Greeks (Delta API units — humne khud verify kiye)</h3>
+<table>
+<tr><th>Greek</th><th>Matlab</th><th>Delta API unit</th></tr>
+<tr><td>Delta (Δ)</td><td>Underlying $1 move → option price change</td><td>per 1 BTC of underlying</td></tr>
+<tr><td>Gamma (Γ)</td><td>Delta kitna badalta hai per $1 move</td><td>per $1, per 1 BTC</td></tr>
+<tr><td>Vega</td><td>IV 1 vol point badhe → price change</td><td>USD per vol point, per 1 BTC</td></tr>
+<tr><td>Theta (Θ)</td><td>Ek din guzarne pe price decay</td><td>USD per calendar day, per 1 BTC</td></tr>
+<tr><td>Rho</td><td>Interest rate sensitivity</td><td>(use nahi karte)</td></tr>
+</table>
+<div class="formula">Position Greek = (signed contracts) × 0.001 × (API Greek)&nbsp;&nbsp;&nbsp;(sell = negative contracts)</div>
+<div class="simple"><b class="t">Simple words mein:</b> API ka Greek "1 poore BTC" ke liye hai. Aapke 1,500 contracts = 1.5 BTC. Isliye 1,500 × 0.001 × Greek karna padta hai. Humne 305 real contracts ko khud Black-Scholes se reprice karke check kiya — Delta ke Greeks se median error ~0.0001 aaya. Matlab units 100% confirm.</div>
+<h3>3.5 Short strangle (hamara mock portfolio)</h3>
+<p>Short strangle = OTM call bhi becho, OTM put bhi becho → premium kamao, par agar market tez hila to loss unlimited ho sakta hai. Ye retail options traders ki sabse common strategy hai — isliye hamara demo isi pe based hai.</p>
+
+<!-- ================================================================ 4 -->
+<h2 class="pb">4. The problem &amp; the product gap</h2>
+<p>Ek trader socho jo <b>2-day 60,000 BTC put ke 1,500 contracts bechna</b> chahta hai. Usko seconds mein ye 5 sawaal answer karne hain:</p>
+<ol>
+  <li><b>Kya volatility surface abnormally move hua hai?</b> — Aaj: har contract ka raw IV dikhta hai, history se comparison nahi.</li>
+  <li><b>Kya liquidity real hai?</b> — Mark price executable nahi; books patle aur gaps wale hote hain.</li>
+  <li><b>Kya market regime badla hai?</b> — Live vs history comparison koi nahi karta.</li>
+  <li><b>Ye trade mere portfolio ke saath kya karega?</b> — Greeks per-contract dikhte hain, mere limits ke against nahi.</li>
+  <li><b>Kya data abhi trustworthy hai?</b> — Feed age, auctions, disruptions manually check karne padte hain.</li>
+</ol>
+<h3>Evidence (har ek ka source hai)</h3>
+<table>
+<tr><th>Evidence</th><th>Source / type</th></tr>
+<tr><td>SEBI: FY26 mein 87.7% individual equity-F&amp;O traders ne loss kiya; sirf costs ne ~4.4 lakh traders ko profit se loss mein daal diya</td><td>SEBI study (press coverage). <i>Indian equity F&amp;O — sirf context, Delta ka data nahi</i></td></tr>
+<tr><td>Real Delta BTC data mein 83 din mein 4 volatility regimes (median RV ~12%, 28%, 50%, 95%); latest 17-day block ke 42% hours historical model ki range se bahar</td><td>Hamara analysis on real Delta candles</td></tr>
+<tr><td>Order book walk karke executable price ka estimate mark price se 2.5× zyada accurate (0.34 vs 0.83 vol pts error)</td><td>SIMULATED (real Delta book se calibrated)</td></tr>
+<tr><td>Delta ka Algo Builder guide khud warn karta hai ki live liquidity, slippage, timing backtest se alag ho sakte hain; API Copilot real-time monitoring nahi karta</td><td>Delta support articles</td></tr>
+</table>
+<h3>The gap — exactly</h3>
+<p>Delta <b>already</b> orders reject karta hai jo margin ya options Greek limits todte hain (API error code <code>greeks_limits_breached</code>, <code>risk_limits_breached</code> etc). Ye checks poochte hain: <i>"kya ye order allowed hai?"</i> — submission ke time, sirf error code ke saath.</p>
+<p><b>Missing:</b> order se <i>pehle</i> ek layer jo bataye — history ke comparison mein kya badla, trade ka real cost kya hoga, aur trader ki apni (tighter) policy ke under ye suitable kyun nahi — explained aur auditable.</p>
+<div class="warn"><b>Dhyaan rakho:</b> Kabhi mat bolna "Delta mein koi risk control nahi hai". Delta ke paas hai. AEGIS unhe <b>complement</b> karta hai, replace nahi.</div>
+
+<!-- ================================================================ 5 -->
+<h2>5. What AEGIS does (big picture)</h2>
+<pre>
+ Delta APIs (live)  ─┐                       ┌─► Volatility Surface Engine (SVI)
+ Trade Data (history)┼─► Normalise + label ──┼─► Liquidity Intelligence (spread, depth, OFI, VWAP)
+ Simulator (demo)  ──┘   LIVE/HISTORICAL/    ├─► Drift detection (ADWIN) + state rules
+                         SIMULATED           ├─► Regime &amp; novelty (GMM, Isolation Forest)
+                                             └─► Greeks &amp; stress (portfolio + proposed trade)
+                                                         │
+                                                         ▼
+                                Explainable Risk Policy (pure, deterministic function)
+                                → risk indicator 0–100 → PASS / REVIEW / BLOCK + explanation
+                                                         │
+                                                         ▼
+                                Hash-chained audit log · human Acknowledge / Approve / Reject
+</pre>
+<div class="simple"><b class="t">Simple words mein:</b> AEGIS ek "pre-flight checklist" hai jaise pilot udaan se pehle karta hai. Trader trade daalta hai → AEGIS 5 engines chalata hai → policy engine sab jodke faisla deta hai → har faisla kyun liya gaya, wo likha hota hai aur baad mein exactly dobara compute karke verify kiya ja sakta hai.</div>
+<h3>Teen design principles</h3>
+<ol>
+  <li><b>AI detects, rules decide:</b> ML models batate hain "kya badla aur kab". Final decision deterministic rules lete hain. Rules sirf decision ko <i>strict</i> kar sakte hain, kabhi loose nahi.</li>
+  <li><b>Fail-safe:</b> Data purana/disconnected hai → naye risk wale trade BLOCK. Kuch bhi invent nahi karte (missing value = missing).</li>
+  <li><b>Human in control:</b> AEGIS kabhi order place/cancel/liquidate nahi karta. Risk kam karne wala trade kabhi BLOCK nahi hota (max REVIEW).</li>
+</ol>
+
+<!-- ================================================================ 6 -->
+<h2 class="pb">6. System architecture &amp; folder walkthrough</h2>
+<table>
+<tr><th style="width:24%">Folder / file</th><th>Kya karta hai</th></tr>
+<tr><td><code>data_connectors/schema.py</code></td><td>Common data types: <code>OptionQuote</code>, <code>OrderBook</code>, <code>ChainSnapshot</code>, <code>Position</code>, <code>ProposedTrade</code>. Har record pe <code>source</code> label (LIVE / HISTORICAL / SIMULATED).</td></tr>
+<tr><td><code>data_connectors/normalize.py</code></td><td>Delta ke REST aur WebSocket JSON ko schema mein convert karta hai. Option symbol parse karta hai. "1.1669E+5" jaise numbers bhi handle. Missing field → <code>None</code> (invent nahi).</td></tr>
+<tr><td><code>data_connectors/delta_rest.py</code></td><td>Read-only REST client: tickers, l2orderbook, products, candles. Rate-limit budget (quota ka max 50%), 429 pe <code>X-RATE-LIMIT-RESET</code> respect, 5xx pe retry, response validation.</td></tr>
+<tr><td><code>data_connectors/delta_ws.py</code></td><td>WebSocket client: enable_heartbeat, 35 s silence = reconnect, exponential backoff + jitter, subscriptions replay.</td></tr>
+<tr><td><code>data_connectors/csv_import.py</code></td><td>Trade Data CSV importer (configurable column mapping, validation), candle importer, captured-chain loader.</td></tr>
+<tr><td><code>data_connectors/capture.py</code></td><td>Real Delta public API se snapshot download karke <code>data/captured/</code> mein raw save karta hai (reproducibility).</td></tr>
+<tr><td><code>quant_engine/black_scholes.py</code></td><td>Black-Scholes price, Greeks (Delta ke units mein), implied vol solver, vectorised version.</td></tr>
+<tr><td><code>quant_engine/surface.py</code></td><td>SVI smile fit per expiry, forward, RR25/BF25, term structure, calendar-arbitrage check, dislocation detection, heatmap grid.</td></tr>
+<tr><td><code>quant_engine/liquidity.py</code></td><td>Book-walk fill simulation (VWAP, slippage), imbalance, OFI, liquidity snapshot.</td></tr>
+<tr><td><code>quant_engine/anomaly.py</code></td><td>Robust baseline (median/MAD z-score), Isolation Forest novelty, walk-forward splits.</td></tr>
+<tr><td><code>quant_engine/regime.py</code></td><td>ADWIN bank, market-state rules, GMM historical regime model.</td></tr>
+<tr><td><code>quant_engine/greeks.py</code></td><td>Portfolio Greeks aggregation, Taylor stress P&amp;L, full BS repricing, stress grid.</td></tr>
+<tr><td><code>quant_engine/monitor.py</code></td><td>Streaming "brain": har snapshot pe 9 features → baselines → ADWIN → state → novelty → confidence.</td></tr>
+<tr><td><code>risk_engine/config.py</code></td><td>Policy limits &amp; weights (user editable, versioned hash).</td></tr>
+<tr><td><code>risk_engine/preflight.py</code></td><td>Trade ke liye saara input data ikattha karta hai (impure part) + mock portfolio.</td></tr>
+<tr><td><code>risk_engine/policy.py</code></td><td><code>decide()</code> — pure function: 8 components + 14 rules → decision + explanation.</td></tr>
+<tr><td><code>replay_engine/</code></td><td><code>calibration.py</code> (real snapshot se calibrate), <code>simulator.py</code> (seeded market), <code>scenarios.py</code> (6 scenarios), <code>evaluate.py</code> (A/B/C validation).</td></tr>
+<tr><td><code>backend/app/</code></td><td><code>main.py</code> (FastAPI routes + WebSocket), <code>engine.py</code> (DEMO/LIVE orchestration), <code>audit.py</code> (hash chain), <code>live.py</code> (live Delta feed), <code>historical.py</code> (real-data regimes).</td></tr>
+<tr><td><code>frontend/src/</code></td><td>React dashboard: <code>pages/</code> (7 screens), <code>components/</code>, <code>lib/</code> (API client, store, formatting).</td></tr>
+<tr><td><code>tests/</code></td><td>55 automated tests + real Delta fixtures.</td></tr>
+<tr><td><code>docs/</code>, <code>pitch/</code>, <code>demo/</code></td><td>Research, gap, competition, architecture, validation report · 6-slide deck · demo script &amp; judge Q&amp;A.</td></tr>
+</table>
+<div class="simple"><b class="t">Ek preflight request ka safar:</b> UI "Analyse" dabata hai → <code>POST /api/preflight</code> → <code>engine.preflight()</code> → <code>gather_inputs()</code> latest market snapshot, monitor state, order book, portfolio se saara data copy karta hai → <code>decide(inputs, config)</code> → result audit DB mein save (inputs + config + decision) → UI ko result. Baad mein "Reproduce" dabao to stored inputs pe <code>decide()</code> dobara chalta hai aur exactly same answer aata hai.</div>
+
+<!-- ================================================================ 7 -->
+<h2 class="pb">7. Data layer — Delta APIs, WebSocket, labels</h2>
+<h3>7.1 Endpoints jo use karte hain (sab public, read-only)</h3>
+<table>
+<tr><th>Endpoint / channel</th><th>Kya milta hai</th><th>Kahan use</th></tr>
+<tr><td><code>GET /v2/tickers?contract_types=call_options,put_options&amp;underlying_asset_symbols=BTC</code></td><td>Poori option chain: Greeks, quotes (bid/ask, sizes, bid_iv, ask_iv, mark_iv), mark, OI, spot, timestamp</td><td>LIVE polling har 10 s</td></tr>
+<tr><td><code>GET /v2/l2orderbook/{symbol}</code></td><td>Order book levels</td><td>Preflight cost estimate</td></tr>
+<tr><td><code>GET /v2/products</code></td><td>Contract specs (settlement time, contract_value)</td><td>Capture / verification</td></tr>
+<tr><td><code>GET /v2/history/candles</code> (+ <code>MARK:</code>, <code>OI:</code>)</td><td>OHLC history (max 2,000/call)</td><td>Historical regimes</td></tr>
+<tr><td>WS <code>spot_price</code>, <code>product_updates</code></td><td>Live index price, market disruption/auction events</td><td>LIVE side-feed</td></tr>
+<tr><td>WS <code>ticker</code>, <code>ob_l1</code>, <code>ob_l2</code>, <code>mark_price</code></td><td>Formats live capture karke parsers test kiye</td><td>Normaliser + tests</td></tr>
+</table>
+<ul>
+  <li><b>Base URLs:</b> REST <code>https://api.india.delta.exchange</code>, WS <code>wss://public-socket.india.delta.exchange</code>.</li>
+  <li><b>Rate limit:</b> 20,000 weight / 5 min; tickers = 3 weight. Hum 2 underlyings × har 10 s = ~180 weight / 5 min = <b>&lt;1% quota</b>.</li>
+  <li><b>WS health:</b> server har 30 s heartbeat bhejta hai; hum 35 s tak kuch na aaye to reconnect karte hain. Legacy <code>l2_orderbook</code> channels 31 Oct 2026 ko deprecate ho gaye — hum naye channels use karte hain.</li>
+  <li><b>Kisi API key ki zaroorat nahi.</b> Koi private endpoint nahi, koi order placement nahi.</li>
+</ul>
+<h3>7.2 Data labels (bahut important)</h3>
+<p>Har data point pe label: <b>LIVE</b> (abhi Delta se), <b>HISTORICAL</b> (real captured data, 27 Nov 2026), <b>SIMULATED</b> (hamara seeded simulator). UI mein har jagah badge dikhta hai. Simulated data ko kabhi real nahi bataya.</p>
+<div class="warn"><b>Dhyaan rakho:</b> Trade Data download page login maangta hai — uska exact file format humne verify nahi kiya. Isliye importer configurable mapping leta hai. Delta ke public API mein <b>historical IV / Greeks ka endpoint nahi hai</b> — ye limitation honestly bolna.</div>
+
+<!-- ================================================================ 8 -->
+<h2 class="pb">8. Module 1 — Volatility surface engine (SVI)</h2>
+<h3>8.1 Steps (har expiry ke liye)</h3>
+<ol>
+  <li><b>Forward price nikalo</b> (put-call parity, interest rate 0 maan ke): ATM ke paas 3 strikes pe
+  <div class="formula">F = K + C<sub>mid</sub> − P<sub>mid</sub>&nbsp;&nbsp;(median of 3 nearest strikes; fallback = spot)</div></li>
+  <li><b>Clean points chuno:</b> sirf OTM options (K &lt; F → puts, K ≥ F → calls), valid mark IV (5%–300%), |delta| 0.02–0.98, product operational. Settlement se 2 ghante pehle wali expiry fit nahi karte.</li>
+  <li><b>Log-moneyness &amp; total variance:</b> k = ln(K/F), w = IV² × T.</li>
+  <li><b>SVI fit</b> (Gatheral 2004) — agar ≥ 5 clean points:
+  <div class="formula">w(k) = a + b · [ ρ (k − m) + √((k − m)² + σ²) ]</div>
+  5 parameters (a, b, ρ, m, σ). Weighted least squares (weight = 1/IV-spread → tight market ko zyada weight), bounded, 3 starting points, analytic Jacobian. Live streaming mein pichla fit "warm start" banta hai.</li>
+  <li><b>Sanity checks:</b> min variance ≥ 0 aur Lee bound b(1+|ρ|) ≤ 4/T — fail hua to reject. 3–4 points → quadratic fit. &lt;3 points → <b>no fit</b> (force nahi karte).</li>
+  <li><b>Residuals:</b> har contract: market IV − fitted IV (vol pts). Cross-section MAD z-score:
+  <div class="formula">z = (r − median(r)) / max(1.4826 · MAD, 0.5 pts)</div>
+  |z| &gt; 3.5 <b>aur</b> |residual| &gt; 2 vol pts → <b>dislocated contract</b> (stale quote ya local mispricing).</li>
+  <li><b>Skew metrics:</b> fitted smile pe 25-delta call aur 25-delta put ka IV nikaal ke RR25 aur BF25 — sirf observed strike range ke andar (extrapolate nahi).</li>
+</ol>
+<h3>8.2 Cross-expiry checks</h3>
+<ul>
+  <li><b>Term structure inversion:</b> front ATM IV &gt; next expiry ATM IV + 2 pts.</li>
+  <li><b>Calendar arbitrage:</b> same k pe total variance w far-expiry mein kam nahi honi chahiye; hui to violation flag.</li>
+  <li><b>Heatmap grid:</b> moneyness 80%–120% × expiries; jahan quotes nahi wahan blank (hatched) — kabhi extrapolate nahi.</li>
+</ul>
+<div class="say"><b class="t">Judge ko ye bolo:</b> "We fit a raw SVI smile per expiry on clean out-of-the-money quotes, with a forward implied from put-call parity. We reject fits that violate no-arbitrage sanity bounds and never force a fit onto fewer than three points. On the real 709-contract Delta BTC chain it fitted all 7 expiries with 0.16 to 0.9 vol-point RMSE."</div>
+<div class="simple"><b class="t">Simple words mein:</b> Har expiry ke liye IV points pe ek smooth curve fit karte hain. Jo contract curve se bahut door hai (z &gt; 3.5), wo "ajeeb" hai — ho sakta hai quote purana ho ya galat price ho. Ye trader ko warn karta hai.</div>
+
+<!-- ================================================================ 9 -->
+<h2 class="pb">9. Module 2 — Liquidity intelligence</h2>
+<h3>9.1 Metrics</h3>
+<table>
+<tr><th>Metric</th><th>Formula / meaning</th></tr>
+<tr><td>Spread (bps)</td><td>(ask − bid) / mid × 10,000</td></tr>
+<tr><td>Spread (vol pts)</td><td>ask_iv − bid_iv. <b>Options ke liye better unit</b> — sasta OTM option bps mein hamesha mehnga dikhta hai.</td></tr>
+<tr><td>Depth</td><td>Top-of-book bid + ask size (log10), aur ±2% mid ke andar contracts</td></tr>
+<tr><td>Book imbalance</td><td>(Σbid − Σask) / (Σbid + Σask) top 5 levels, range −1 to +1</td></tr>
+<tr><td>Order-flow imbalance (OFI)</td><td>Cont, Kukanov &amp; Stoikov (2014) ka formula (neeche)</td></tr>
+</table>
+<div class="formula">e<sub>n</sub> = 1{P<sup>b</sup><sub>n</sub> ≥ P<sup>b</sup><sub>n−1</sub>}·q<sup>b</sup><sub>n</sub> − 1{P<sup>b</sup><sub>n</sub> ≤ P<sup>b</sup><sub>n−1</sub>}·q<sup>b</sup><sub>n−1</sub> − 1{P<sup>a</sup><sub>n</sub> ≤ P<sup>a</sup><sub>n−1</sub>}·q<sup>a</sup><sub>n</sub> + 1{P<sup>a</sup><sub>n</sub> ≥ P<sup>a</sup><sub>n−1</sub>}·q<sup>a</sup><sub>n−1</sub></div>
+<p class="small">Rolling OFI = last 40 updates ka sum ÷ average depth. Paper ka result: short-term price change OFI se linearly related hai, slope depth ke inverse proportional. Hum OFI ko monitor feature ki tarah use karte hain, calibrated impact model nahi.</p>
+<h3>9.2 Book-walk fill simulation (execution cost)</h3>
+<ol>
+  <li>Sell order → bid side walk, buy → ask side. Exchange price band ke bahar wale levels ignore.</li>
+  <li>Har level se jitna mile utna lo: VWAP = Σ(price × qty) / Σqty.</li>
+  <li>Slippage vs mid (bps aur <b>vol pts = (VWAP − mid) / vega</b>), USD cost = |VWAP − mid| × qty × 0.001.</li>
+  <li><b>Visible depth se bada order?</b> → "INSUFFICIENT_VISIBLE_DEPTH" warning + unfilled quantity. Bache hue hisse ka price <b>kabhi extrapolate nahi</b> karte.</li>
+</ol>
+<div class="say"><b class="t">Judge ko ye bolo:</b> "Mark price is not an executable price — Delta's own documentation says realised PnL depends on actual traded prices. So we walk the real visible order book. In simulation, our book-walk estimate predicted the next executable price 2.5 times more accurately than assuming mark is executable."</div>
+
+<!-- ================================================================ 10 -->
+<h2 class="pb">10. Module 3 — Regime &amp; drift detection</h2>
+<h3>10.1 Streaming features (har snapshot pe 9)</h3>
+<table>
+<tr><th>Feature</th><th>Definition</th></tr>
+<tr><td>rv</td><td>Underlying ka realised vol (last 60 observations ke log returns, annualised %)</td></tr>
+<tr><td>atm_iv</td><td>Front expiry (≥ 0.75 din) ka fitted ATM IV</td></tr>
+<tr><td>d_atm_iv</td><td>atm_iv ka last 6 snapshots mein change (vol pts)</td></tr>
+<tr><td>rr25 / d_rr25</td><td>~7-day expiry ka 25Δ risk reversal aur uska change</td></tr>
+<tr><td>spread</td><td>Near-ATM contracts (|Δ| 0.2–0.8) ka median spread in vol pts</td></tr>
+<tr><td>depth</td><td>Near-ATM median log10(bid size + ask size)</td></tr>
+<tr><td>surface_resid</td><td>Monitored smiles ka 90th percentile |market − fit| IV</td></tr>
+<tr><td>ofi</td><td>Front ATM call ka normalised order-flow imbalance</td></tr>
+</table>
+<h3>10.2 ADWIN (Bifet &amp; Gavaldà, 2007) — "KAB badla?"</h3>
+<p>ADWIN ek variable-size window rakhta hai. Har naye point pe check karta hai: kya window ke do hisson (purana vs naya) ka mean statistically alag hai? Agar haan → <b>drift detected</b>, purana hissa drop. Parameter δ = 0.002 false-alarm rate ko bound karta hai. Koi fixed window size nahi chahiye. Hum River library ka ADWIN use karte hain (δ=0.002, clock=4, grace period 30), har feature ke liye alag detector.</p>
+<div class="simple"><b class="t">Simple words mein:</b> ADWIN ek chowkidaar hai jo har feature ka "average" dekhta rehta hai. Jaise hi naya average purane se significantly alag hota hai, wo time-stamp ke saath bolta hai "yahan badlav hua". Ye explanation ka "WHEN" part deta hai.</div>
+<div class="warn"><b>Dhyaan rakho:</b> ADWIN independent observations assume karta hai. Real BTC ke overlapping 24h rolling-vol series pe ye 83 din mein 48 baar fire hua (galat use). Absolute hourly returns pe sirf 5 baar — including 15 Nov 2026 ka real vol spike. Ye humne khud discover kiya aur fix kiya — judges ko ye batana achha lagta hai.</div>
+<h3>10.3 Market state rules — "KYA badla?" (transparent)</h3>
+<p>Robust z-scores se (section 12): vol signal = max(z<sub>rv</sub>, z<sub>atm_iv</sub>, z<sub>d_atm_iv</sub>), liquidity signal = max(z<sub>spread</sub>, −z<sub>depth</sub>), dislocation signal = max(z<sub>surface_resid</sub>, |z<sub>rr25</sub>|, |z<sub>d_rr25</sub>|).</p>
+<table>
+<tr><th>Order</th><th>Condition</th><th>State</th></tr>
+<tr><td>1</td><td>Feed disconnected ya data &gt; 15 s purana</td><td>UNKNOWN_OR_STALE_DATA</td></tr>
+<tr><td>2</td><td>vol ≥ 6σ &amp; liq ≥ 3σ, ya liq ≥ 6σ &amp; vol ≥ 3σ</td><td>EXTREME_STRESS</td></tr>
+<tr><td>3</td><td>liq ≥ 3σ</td><td>LIQUIDITY_STRESS</td></tr>
+<tr><td>4</td><td>dislocation ≥ 3.5σ</td><td>IV_DISLOCATION</td></tr>
+<tr><td>5</td><td>vol ≥ 3σ</td><td>ELEVATED_VOLATILITY</td></tr>
+<tr><td>6</td><td>baaki sab</td><td>CALM</td></tr>
+</table>
+<h3>10.4 GMM historical regimes (Prakash et al. idea)</h3>
+<p>Real Delta BTCUSD 1-hour candles (5 Sep – 27 Nov 2026, 2,000 candles) pe rolling 24h realised vol aur Parkinson vol (high-low based) nikaala. Gaussian Mixture Model fit kiya, clusters ki ginti K=1..4 mein <b>BIC</b> se choose — K=4 aaya (median RV ~12%, 28%, 50%, 95%). Live mein: "abhi ka market kis historical regime jaisa hai" (posterior probability) aur agar log-likelihood training ke 1st percentile se neeche → <b>novel</b> → model confidence × 0.75.</p>
+<div class="say"><b class="t">Judge ko ye bolo:</b> "AI is used where it adds information: ADWIN tells us when a distribution changed, a Gaussian mixture fitted on real Delta history tells us which historical regime we resemble and when conditions are novel, and an Isolation Forest scores multivariate novelty. A transparent rule layer turns that into a named state a trader can verify."</div>
+
+<!-- ================================================================ 11 -->
+<h2 class="pb">11. Module 4 — Greeks &amp; stress engine</h2>
+<h3>11.1 Mock portfolio (clearly labelled SIMULATED)</h3>
+<ul>
+  <li>Short ~25-delta call, 3,000 contracts (~2-day expiry)</li>
+  <li>Short ~25-delta put, 3,000 contracts (~2-day)</li>
+  <li>Long ATM straddle (~28-day): 1,500 call + 1,500 put (vega hedge)</li>
+</ul>
+<p>ETH ke liye quantities ×30 (similar USD notional). Private account access ki zaroorat nahi.</p>
+<h3>11.2 Stress formula (second-order Taylor / Greek approximation)</h3>
+<div class="formula">dP ≈ Δ·dS + ½·Γ·dS² + Vega·dIV + Θ·dt&nbsp;&nbsp;&nbsp;(dS in USD, dIV in vol pts, dt in days)</div>
+<p>Grid: spot −2%, −1%, 0, +1%, +2% × IV −10, −5, 0, +5, +10 vol pts (25 cells), plus time decay 1/3/7 days. Har cell ka <b>full Black-Scholes reprice</b> bhi calculate hota hai taaki approximation error dikhe.</p>
+<h3>11.3 USD-based limits (BTC aur ETH dono pe same meaning)</h3>
+<table>
+<tr><th>Limit</th><th>Default</th><th>Formula</th></tr>
+<tr><td>Net delta</td><td>$60,000</td><td>|Δ × spot|</td></tr>
+<tr><td>Net vega</td><td>$400 / vol pt</td><td>|Σ vega|</td></tr>
+<tr><td>Gamma</td><td>$250 per 1% move</td><td>|½ · Γ · (0.01·S)²|</td></tr>
+<tr><td>Worst stress cell</td><td>−$5,000</td><td>min Taylor P&amp;L over grid</td></tr>
+</table>
+<div class="warn"><b>Dhyaan rakho:</b> Ye approximation hai — exchange margin calculation <b>nahi</b>. Slide/UI pe yahi likha hai.</div>
+
+<!-- ================================================================ 12 -->
+<h2>12. Module 5 — Baselines &amp; anomaly detection</h2>
+<h3>12.1 Robust baseline (median/MAD)</h3>
+<div class="formula">z = (x − median) / max(1.4826 · MAD, floor)</div>
+<p>Median/MAD outliers se affect nahi hote (mean/std ke ulat). Har feature ka scale floor hai (jaise ATM IV 0.6 pts) taaki calm market mein z infinite na ho jaaye. Per-contract bhi spread aur depth ke baselines bante hain.</p>
+<h3>12.2 Gated learning — sabse important idea</h3>
+<p>Baseline sirf <b>warm-up</b> (pehle 120 observations) mein ya <b>CALM + fresh data</b> se seekhta hai. Stress ke dauraan nahi seekhta.</p>
+<div class="simple"><b class="t">Simple words mein:</b> Agar baseline crash ke dauraan bhi seekhta rahe to 10 minute baad crash hi "normal" lagne lagega aur alarm band ho jaayega. Gating ye rokta hai.</div>
+<h3>12.3 Isolation Forest (multivariate novelty)</h3>
+<p>7 features ka vector, robust-scaled, IsolationForest (150 trees, random_state fixed = deterministic) sirf baseline data pe fit. Score → percentile: "kitne % baseline points isse zyada normal the". Ek score component mein jaata hai, hard rule nahi.</p>
+<div class="warn"><b>Honest finding:</b> Bahut door ke outliers pe IsoForest score saturate ho jaata hai (~96th percentile, 99+ nahi) — isliye isse hard rule nahi banaya.</div>
+<h3>12.4 Model confidence (0–1)</h3>
+<div class="formula">confidence = baseline_coverage × surface_fit_quality × feature_completeness × data_freshness × historical_familiarity</div>
+<p>Confidence &lt; 0.45 → decision kam se kam REVIEW. LIVE mode ke shuru mein baseline khaali hota hai → REVIEW. Ye fail-safe hai.</p>
+<h3>12.5 No look-ahead</h3>
+<p><code>walk_forward_splits()</code> time-ordered train/test banata hai aur assert karta hai ki training data test start ke baad ka na ho. Unsorted timestamps pe error deta hai (test bhi hai).</p>
+
+<!-- ================================================================ 13 -->
+<h2 class="pb">13. Module 6 — Risk policy engine</h2>
+<h3>13.1 Step 1: 8 component scores (0 = safe, 100 = severe)</h3>
+<table>
+<tr><th>Component</th><th>Weight</th><th>Kaise score banta hai</th></tr>
+<tr><td>Volatility</td><td>0.15</td><td>max(z rv, z atm_iv, z d_atm_iv) / 6 × 100</td></tr>
+<tr><td>Surface</td><td>0.10</td><td>contract residual z, RR shift z, surface residual z</td></tr>
+<tr><td>Liquidity</td><td>0.20</td><td>contract spread z, depth z, order &gt; visible depth</td></tr>
+<tr><td>Execution</td><td>0.15</td><td>slippage (vol pts) / hard limit (3) × 100</td></tr>
+<tr><td>Greeks</td><td>0.20</td><td>post-trade limit utilisation (delta, vega, gamma, stress) — risk-reducing trade pe half</td></tr>
+<tr><td>Regime</td><td>0.10</td><td>state severity + recent ADWIN drifts</td></tr>
+<tr><td>Data quality</td><td>0.05</td><td>data age, missing fields</td></tr>
+<tr><td>Model uncertainty</td><td>0.05</td><td>(1 − confidence) × 100</td></tr>
+</table>
+<div class="formula">Risk indicator = Σ (score × weight)&nbsp;&nbsp;→&nbsp;&nbsp;≥ 70: BLOCK (risk-reducing: REVIEW) · ≥ 40: REVIEW · else PASS</div>
+<p>Isse <b>model recommendation</b> kehte hain.</p>
+<h3>13.2 Step 2: 14 deterministic rules (decision floors)</h3>
+<table>
+<tr><th>Rule</th><th>Trigger</th><th>Floor</th></tr>
+<tr><td>R1 Data freshness</td><td>disconnected ya age &gt; 15 s</td><td>BLOCK (risk-reducing: REVIEW) — fail closed</td></tr>
+<tr><td>R2 Trading status</td><td>product not operational (auction/disruption)</td><td>BLOCK</td></tr>
+<tr><td>R3.delta / R3.vega / R3.gamma</td><td>post-trade limit breach <b>aur</b> trade usko badhata hai</td><td>BLOCK</td></tr>
+<tr><td>R4 Stress loss</td><td>worst stress cell &lt; −$5,000 aur trade worse karta hai</td><td>BLOCK</td></tr>
+<tr><td>R5 Visible depth</td><td>order &gt; visible book</td><td>BLOCK (risk-reducing: REVIEW)</td></tr>
+<tr><td>R6.soft / R6.hard</td><td>slippage &gt; 1 / &gt; 3 vol pts</td><td>REVIEW / BLOCK</td></tr>
+<tr><td>R7.extreme</td><td>EXTREME_STRESS state</td><td>BLOCK (risk-reducing: REVIEW)</td></tr>
+<tr><td>R7.state</td><td>LIQUIDITY_STRESS / ELEVATED_VOLATILITY / IV_DISLOCATION</td><td>REVIEW</td></tr>
+<tr><td>R8 Contract dislocation</td><td>contract |residual z| &gt; 3.5</td><td>REVIEW</td></tr>
+<tr><td>R9 Model confidence</td><td>&lt; 0.45</td><td>REVIEW</td></tr>
+<tr><td>R10 Gating paused</td><td>operator ne emergency pause dabaya</td><td>REVIEW (koi auto PASS nahi)</td></tr>
+</table>
+<h3>13.3 Step 3: Final decision</h3>
+<div class="formula">Final = most severe of (model recommendation, all triggered rule floors)</div>
+<ul>
+  <li>Agar rule ne decision strict kiya → <b>policy_override = true</b>, explanation mein likha aata hai.</li>
+  <li><b>Risk-reducing trade</b> (existing position ko opposite side se ghatana) market-condition rules se kabhi BLOCK nahi hota — trader ko risk kam karne se nahi roka jaata.</li>
+  <li><b>BLOCK ko AEGIS ke andar approve nahi kar sakte</b> — policy change karni padegi (jo audit hoti hai).</li>
+</ul>
+<h3>13.4 Explanation mein kya hota hai</h3>
+<ul>
+  <li><b>What changed:</b> har feature jo |z| ≥ 2 — value vs baseline median vs z</li>
+  <li><b>When:</b> ADWIN change points (step, feature, window mean)</li>
+  <li><b>Data sources:</b> chain source + time, order book source, data age</li>
+  <li><b>Models:</b> IsoForest novelty %, GMM regime + posterior</li>
+  <li><b>Thresholds crossed:</b> triggered rules with observed vs threshold</li>
+  <li><b>Greeks impact:</b> existing / trade / post-trade, worst stress</li>
+  <li><b>Top score drivers</b> + rationale line ("risk indicator is ordinal, not probability of loss")</li>
+</ul>
+<div class="say"><b class="t">Judge ko ye bolo:</b> "The policy is a pure deterministic function. Machine-learning outputs only feed the score and the confidence; deterministic rules can only make a decision stricter, never looser. Stale data fails closed, risk-reducing trades are never blocked, and a human always makes the final call."</div>
+
+<!-- ================================================================ 14 -->
+<h2 class="pb">14. Audit trail, reproducibility &amp; safety</h2>
+<ul>
+  <li><b>Hash chain:</b> SQLite table mein har record (DECISION / APPROVAL / EVENT) ka hash = SHA-256(pichla hash + record content). Ek bhi purana record badla → chain toot jaati hai → <code>verify_chain()</code> pakad leta hai (test mein proved).</li>
+  <li><b>Reproduce:</b> decision ke saath full input snapshot + policy config save hota hai. <code>POST /api/audit/{id}/verify</code> stored inputs pe <code>decide()</code> dobara chala ke field-by-field compare karta hai → "reproduced: true".</li>
+  <li><b>Idempotency:</b> same <code>client_request_id</code> dobara bhejo → wahi purana decision milta hai, naya record nahi. Injected events ka bhi event_id.</li>
+  <li><b>Human records:</b> ACKNOWLEDGE / APPROVE / REJECT operator naam aur note ke saath chain mein.</li>
+  <li><b>Policy changes:</b> old/new version hash + changed fields ke saath audited.</li>
+  <li><b>Emergency pause:</b> button dabao → har preflight REVIEW.</li>
+</ul>
+<div class="simple"><b class="t">Ek interesting bug jo humne pakda:</b> Audit DB JSON ko sorted keys ke saath store karta hai. Reproduce karte waqt dictionary ka order alag tha to explanation ki list ka order badal gaya → "not reproduced". Fix: <code>decide()</code> ab dictionaries ko sorted order mein iterate karta hai. Judges ko aisi debugging stories achhi lagti hain.</div>
+
+<!-- ================================================================ 15 -->
+<h2>15. Simulator &amp; the 6 scenarios</h2>
+<h3>15.1 Calibration (real Delta data se)</h3>
+<p>Simulator 27 Nov 2026 ke real captured BTC/ETH chain se calibrate hota hai: har tenor ke SVI parameters, near-ATM IV spread (median 0.77 vol pts), order book shape (top size ~8,400 contracts, 10 levels, level gap, size growth). 4 expiries simulate: ~1, 2, 7, 28 din. 1 step = 5 seconds market time, 360 steps per run (30 min), pehle 120 steps calm warm-up.</p>
+<div class="formula">Spot: S<sub>t+1</sub> = S<sub>t</sub> · exp(σ·√dt·ε − ½σ²dt) &nbsp;·&nbsp; IV(k,T) = base_smile + shifts + noise &nbsp;·&nbsp; quotes = BS price ± ½·vega·IV-spread</div>
+<p>Same scenario + same seed = exactly same market (deterministic). Har output SIMULATED labelled.</p>
+<h3>15.2 Scenarios</h3>
+<table>
+<tr><th>Scenario</th><th>Kya hota hai</th><th>AEGIS expected</th></tr>
+<tr><td>Normal</td><td>Koi event nahi — false alarm test</td><td>CALM, PASS</td></tr>
+<tr><td>Vol shock</td><td>Spot ~3.5% gira 30 s mein, RV ×3, front IV +17 pts, spreads ×2.8, depth −60%</td><td>EXTREME_STRESS → BLOCK</td></tr>
+<tr><td>Liquidity vacuum</td><td>Spreads ×5, depth −85%, IV lagbhag same</td><td>LIQUIDITY_STRESS → REVIEW</td></tr>
+<tr><td>Skew dislocation</td><td>Put wing ~9 pts mehngi, 2 near-ATM contracts +6 pts dislocated</td><td>IV_DISLOCATION → REVIEW</td></tr>
+<tr><td>Stale feed</td><td>Feed 5 min freeze, beech mein 100 s disconnect</td><td>STALE → BLOCK (fail closed)</td></tr>
+<tr><td>Greeks breach</td><td>Spot +3.5% dheere-dheere short call ki taraf</td><td>Delta limit → BLOCK</td></tr>
+</table>
+<p>Demo ke liye 4 events "inject" bhi ho sakte hain kisi bhi time (top bar → Inject).</p>
+
+<!-- ================================================================ 16 -->
+<h2 class="pb">16. Backend API &amp; DEMO / LIVE modes</h2>
+<table>
+<tr><th>Endpoint</th><th>Kaam</th></tr>
+<tr><td><code>GET /api/status</code></td><td>Mode, data label, states, risk indicator, feed health</td></tr>
+<tr><td><code>POST /api/scenario/load | step | play | inject</code></td><td>Scenario control (DEMO)</td></tr>
+<tr><td><code>POST /api/mode</code></td><td>DEMO ↔ LIVE switch</td></tr>
+<tr><td><code>GET /api/market/{BTC|ETH}/chain | surface | liquidity | regime</code></td><td>Market data &amp; analytics</td></tr>
+<tr><td><code>GET /api/historical/{u}</code></td><td>Real-data regimes, ADWIN change points, walk-forward</td></tr>
+<tr><td><code>GET /api/portfolio/{u}</code>, <code>POST /api/stress</code></td><td>Greeks &amp; stress grid</td></tr>
+<tr><td><code>POST /api/preflight</code></td><td>Main decision API (bots bhi call kar sakte hain)</td></tr>
+<tr><td><code>GET/POST /api/audit…</code></td><td>Records, verify, approval</td></tr>
+<tr><td><code>GET/PUT /api/policy</code>, <code>POST /api/control/pause|resume</code></td><td>Policy editing &amp; emergency pause</td></tr>
+<tr><td><code>WS /ws/stream</code></td><td>Status push to dashboard (har state change pe)</td></tr>
+</table>
+<ul>
+  <li><b>DEMO (default):</b> BTC + ETH simulators, warm-up fast-forward, mock portfolio. Bina internet ke chalta hai.</li>
+  <li><b>LIVE:</b> real Delta public data — har 10 s chain poll (709 BTC + ~326 ETH contracts verified), order book on-demand, WebSocket spot + product_updates with heartbeat. Shuru mein confidence low → REVIEW (fail-safe). Portfolio ab bhi mock.</li>
+  <li><b>Performance:</b> ~13 ms per market update (2 SVI fits ke saath), startup ~12 s.</li>
+</ul>
+
+<!-- ================================================================ 17 -->
+<h2>17. Frontend — 7 screens</h2>
+<table>
+<tr><th>Screen</th><th>Kya dikhata hai</th></tr>
+<tr><td>Command Center</td><td>Market state, AEGIS risk indicator ring (0–100), BTC/ETH cards, data-source status, feature z-score timeline (state bands, ADWIN markers), feature snapshot, recent decisions</td></tr>
+<tr><td>Surface Intelligence</td><td>IV heatmap (strike/forward × expiry), smile chart (market vs fit, dislocated = red), term structure table, dislocated contracts, options chain (click → preflight)</td></tr>
+<tr><td>Liquidity</td><td>Spread bps/vol pts + z, depth, imbalance, L2 ladder, fill simulation table (100–20,000 contracts), deterioration timeline, spread distribution histogram</td></tr>
+<tr><td>Stress Lab</td><td>Mock portfolio positions &amp; Greeks, limit meters, 5×5 stress grid (approx / full reprice / error), time decay</td></tr>
+<tr><td>Trade Preflight</td><td>Trade form, decision banner, 3 score rings, execution cost, Greeks impact, contribution bar chart, rules table, explanation, human decision buttons, before-vs-now comparison</td></tr>
+<tr><td>Replay &amp; Validation</td><td>Scenario cards, live timeline with ground-truth strip, A/B/C validation charts &amp; tables, real historical regimes</td></tr>
+<tr><td>Audit &amp; Settings</td><td>Hash-chain status, all records, reproduce button, input snapshot, policy editor (limits &amp; weights)</td></tr>
+</table>
+<p>Top bar: BTC/ETH toggle, state badge, SIMULATED/LIVE badge, stream status, Play/+30s/Inject, Live data toggle, Pause gating.</p>
+
+<!-- ================================================================ 18 -->
+<h2 class="pb">18. Validation — method &amp; results</h2>
+<div class="warn"><b>Sabse pehle bolna:</b> "These results are SIMULATED. We wrote both the scenarios and the detector, so they show relative behaviour, not live exchange performance."</div>
+<h3>18.1 Teen systems compare kiye</h3>
+<ul>
+  <li><b>A — Unmonitored:</b> kabhi alarm nahi, har trade execute.</li>
+  <li><b>B — Static thresholds:</b> same 7 features pe fixed thresholds (normal runs ka 99.5th percentile, <i>alag seeds 900–907</i> pe calibrate — leakage nahi) + same Greek limits + same stale rule.</li>
+  <li><b>C — AEGIS adaptive.</b></li>
+</ul>
+<h3>18.2 Design</h3>
+<p>48 runs: 6 scenarios × 8 seeds. Har run ka background regime real Delta data ke 4 regimes (RV 12/28/50/95%) mein se random. Event onset (step 150–230) aur magnitude (×0.6–1.4) random. Simulated trader har 10 steps pe "sell 1,500 × ~20Δ 2-day put/call" propose karta hai, 30 steps baad book walk karke buy back.</p>
+<h3>18.3 Detection results (market-anomaly scenarios, 32 events)</h3>
+<table>
+<tr><th>System</th><th>Event recall</th><th>Step precision</th><th>Step recall</th><th>FPR</th><th>FPR excl. settle</th><th>Median latency</th></tr>
+<tr><td>A</td><td>0%</td><td>—</td><td>0%</td><td>0%</td><td>0%</td><td>—</td></tr>
+<tr><td>B static</td><td>100%</td><td>51.9%</td><td>83.0%</td><td>41.6%</td><td>39.7%</td><td>1 step (5 s)</td></tr>
+<tr><td>C AEGIS</td><td>100%</td><td><b>82.9%</b></td><td><b>98.0%</b></td><td><b>10.9%</b></td><td><b>0.0%</b></td><td>1.5 steps (7.5 s)</td></tr>
+</table>
+<h3>18.4 By background regime (sabse powerful result)</h3>
+<table>
+<tr><th>Base RV</th><th>Runs</th><th>B false-alarm rate</th><th>C false-alarm rate</th></tr>
+<tr><td>12%</td><td>6</td><td>0.3%</td><td>0.0%</td></tr>
+<tr><td>28%</td><td>6</td><td>0.2%</td><td>0.0%</td></tr>
+<tr><td>50%</td><td>18</td><td>1.2%</td><td>0.0%</td></tr>
+<tr><td>95%</td><td>18</td><td><b>100%</b></td><td>0.0%</td></tr>
+</table>
+<div class="simple"><b class="t">Simple words mein:</b> Fixed threshold jis regime pe tune hua wahan theek hai, par turbulent market (95% RV) mein normal din bhi threshold cross karta hai → har step alarm (100%). AEGIS har regime ka "normal" khud seekhta hai → 0%. Yahi hamare AI ka asli fayda hai.</div>
+<h3>18.5 Trading outcomes</h3>
+<table>
+<tr><th>System</th><th>Executed</th><th>Stress trades</th><th>Stress P&amp;L</th><th>Calm trades skipped</th></tr>
+<tr><td>A</td><td>929</td><td>411</td><td>−$16,575</td><td>0</td></tr>
+<tr><td>B</td><td>328</td><td>91</td><td>−$898</td><td>281</td></tr>
+<tr><td>C (PASS only)</td><td>484</td><td>70</td><td>−$2,012</td><td>104</td></tr>
+</table>
+<ul>
+  <li>C: stress-window losses 88% kam vs A. B ne 95% kam kiye — <b>par 2.7× zyada calm trades skip karke</b> (over-blocking).</li>
+  <li>Execution cost estimate: book walk MAE 0.336 vs mark 0.829 vol pts → 2.5× better.</li>
+  <li>Greek-limit-violating trades: 178/178 blocked (B aur C dono — same hard limits).</li>
+</ul>
+<h3>18.6 Honest negatives (khud bolo, judges impress hote hain)</h3>
+<ul>
+  <li>AEGIS static se ~2.5 s slow (median).</li>
+  <li>Worst single trade dono mein same (−$1,985) — shock se pehle entry hui thi. AEGIS predict nahi karta.</li>
+  <li>Greeks-breach (slow trend) ko market-state model ne sirf 4/8 pakda — par Greek limits ne 178/178 pakde. Slow trend anomaly nahi hai, ye design choice hai.</li>
+  <li>Crash ke baad ~5 min tak "elevated vol" dikhata hai (realised vol window mein jump abhi bhi hai) — isliye strict FPR 10.9%.</li>
+  <li>Sabki total P&amp;L negative — 150 s mein sell aur buy back = spread do baar dena. Ye strategy test nahi, gating test hai.</li>
+</ul>
+
+<!-- ================================================================ 19 -->
+<h2 class="pb">19. Real-data findings (HISTORICAL, 27 Nov 2026 capture)</h2>
+<table>
+<tr><th>Check</th><th>Result</th></tr>
+<tr><td>Live chain</td><td>709 BTC options, 7 expiries (27 Nov – 29 Jan)</td></tr>
+<tr><td>Greek units</td><td>305 contracts reprice: median error delta 3.9e-5, vega 7e-5 rel, theta 7.2e-5 rel, gamma 1.1e-4 rel</td></tr>
+<tr><td>SVI on real chain</td><td>All 7 expiries fitted, RMSE 0.16–0.90 vol pts, parity forward on every expiry, 0 calendar violations, 2 dislocations</td></tr>
+<tr><td>Regimes (GMM)</td><td>K = 4, median RV ≈ 12 / 28 / 50 / 95%</td></tr>
+<tr><td>Walk-forward novelty</td><td>4 blocks: 10.7%, 0.8%, 14.5%, <b>41.6%</b> (Nov vol spike)</td></tr>
+<tr><td>ADWIN on |hourly returns|</td><td>5 change points in 83 days incl. 15 Nov 2026</td></tr>
+<tr><td>WebSocket formats</td><td>ticker, ob_l1, ob_l2, mark_price, spot_price + heartbeat live captured, all match docs</td></tr>
+<tr><td>Real L2 book quirk</td><td>Stray levels 0.1–510 under a ~1,450 market → isliye book walk + price band filter</td></tr>
+</table>
+
+<!-- ================================================================ 20 -->
+<h2>20. The live demo (3 minutes)</h2>
+<table>
+<tr><th>Time</th><th>Kya karo</th><th>Kya bolo</th></tr>
+<tr><td>0:00–0:30</td><td>Command Center dikhao (CALM, ~20)</td><td>Problem + "Delta checks allowed?, AEGIS checks suitable? — earlier, with why"</td></tr>
+<tr><td>0:30–1:00</td><td>Surface heatmap → smile → Liquidity ladder</td><td>SVI per expiry; mark is not executable, we walk the book</td></tr>
+<tr><td>1:00–1:30</td><td>Preflight → Demo trade → Analyse</td><td>PASS, risk ~23, ~$8 cost, Greeks inside limits</td></tr>
+<tr><td>1:30–2:00</td><td>Inject → Volatility shock → +30s ×3</td><td>Spot −3%, IV +17 pts, spreads ×3 → EXTREME STRESS in 1–2 updates</td></tr>
+<tr><td>2:00–2:30</td><td>Analyse again → Explanation → Before vs now</td><td>BLOCK 77: IV +28σ, spread +19σ, depth −8σ; delta $133k &gt; $60k; Approve disabled</td></tr>
+<tr><td>2:30–3:00</td><td>Validation → Audit → Reproduce</td><td>False alarms 40% → 0% (simulated); every decision reproducible</td></tr>
+</table>
+<p><b>Exact numbers (seed 7, reproducible):</b> PASS 23 → BLOCK 77 · ATM IV 50.8% → 67.8% · spread 0.82 → 2.31 vol pts · cost $8 → $33 · post-trade delta $20k → $133k · confidence 0.90 → 0.65.</p>
+<p><b>Backup:</b> internet ke bina DEMO chalta hai; PDF + screen recording saath rakho; "Replay &amp; Validation → Normal → Load" se reset.</p>
+
+<!-- ================================================================ 21 -->
+<h2 class="pb">21. Judge Q&amp;A — 20 sawaal</h2>
+<ol>
+<li><b>Delta ke existing risk checks se kya alag hai?</b><br>Delta orders reject karta hai jo margin/Greek limits todte hain — "allowed?" at submission. AEGIS order se pehle batata hai "suitable now vs history &amp; my policy, and why", with execution cost and surface/liquidity/regime context. Complement hai, replacement nahi.</li>
+<li><b>Ye AI kaise hai, sirf rules to nahi?</b><br>AI "normal" seekhta hai aur "kab badla" batata hai: ADWIN online drift detection, GMM regimes real history pe, Isolation Forest novelty, SVI surface fitting. Rules jaanbujh ke transparent hain taaki accountability rahe. Evidence: fixed thresholds turbulent regime mein 100% false alarm, adaptive 0%.</li>
+<li><b>APIs aur Trade Data hi kyun?</b><br>Live chain/books chahiye (APIs) aur normal ka memory (Trade Data). Trading Bot options trade hi nahi karta.</li>
+<li><b>Model drift kaise handle karte ho?</b><br>Drift hi hum monitor karte hain. Apne model ke liye: gated baselines (sirf calm data se seekhna), GMM novelty → confidence kam → REVIEW, walk-forward refits bina look-ahead.</li>
+<li><b>False alarms kaise rokte ho?</b><br>Robust median/MAD + scale floors, multi-feature state rules (3σ), ADWIN confirmation, ordinary abnormal = REVIEW not BLOCK. Simulated FPR outside settle 0% vs 40%.</li>
+<li><b>API disconnect ho gaya to?</b><br>Heartbeat 35 s, backoff + jitter reconnect, 429 pe 300 s wait. Stale/disconnected → UNKNOWN state → R1 fail closed for new risk. Kuch invent nahi karte. Tested.</li>
+<li><b>Kya ye profit predict karta hai?</b><br>Nahi. Worst trade unchanged — hum ye khud dikhate hain. Risk score ordinal hai, probability of loss nahi.</li>
+<li><b>Validate kaise kiya?</b><br>48 seeded runs, randomised timing/magnitude, real-data regimes, static thresholds alag seeds pe calibrate, 3 systems compare. Simulated hai — honestly bolte hain. Real checks: Greeks units, SVI fits, regimes, walk-forward.</li>
+<li><b>Different expiries?</b><br>Har expiry ka apna smile + forward; 3 se kam points pe fit nahi; settlement se 2h pehle exclude; real chain pe 7/7 expiries.</li>
+<li><b>Historical data incomplete ho to?</b><br>Public API mein historical IV nahi → LIVE mein baseline aage build hota hai, tab tak REVIEW. Importer gaps report karta hai, fill nahi karta.</li>
+<li><b>Delta isko kaise integrate karega?</b><br>Phase 1 sidecar (built, <code>POST /api/preflight</code> before <code>/v2/orders</code>) → Phase 2 read-only positions → Phase 3 Delta-side preflight endpoint + order-ticket panel + Algo Builder condition.</li>
+<li><b>Slides ke numbers real hain?</b><br>API facts, Greek check, SVI, regimes = real Delta data. Detection/trading metrics = simulated (labelled). Slide 4 = running prototype, seed 7 se reproducible.</li>
+<li><b>SVI hi kyun, cubic spline kyun nahi?</b><br>SVI 5 parameters ka parsimonious model hai jo wings mein sensible rehta hai aur no-arbitrage sanity check hote hain; spline overfit karta hai aur wings mein explode ho sakta hai.</li>
+<li><b>Median/MAD kyun, mean/std kyun nahi?</b><br>Crypto data heavy-tailed hai; ek spike mean/std ko bigaad deta hai, median/MAD robust rehte hain.</li>
+<li><b>Gamma ko $ per 1% kyun?</b><br>Taaki BTC aur ETH dono pe same limit ka same matlab ho; raw gamma ka unit underlying pe depend karta hai.</li>
+<li><b>Agar model galat ho to?</b><br>Model sirf score aur confidence affect karta hai; deterministic rules hamesha jeet-te hain, sirf strict kar sakte hain; low confidence → human review; BLOCK approve nahi hota.</li>
+<li><b>Latency kitni hai?</b><br>~13 ms per update compute; detection median 7.5 s simulated market time (static 5 s se 2.5 s slow — honestly).</li>
+<li><b>Scale kaise karega 709 contracts se zyada pe?</b><br>Vectorised BS, warm-start SVI (~6 ms/smile), rate budget &lt;1% quota; production mein per-underlying workers aur Postgres.</li>
+<li><b>Security?</b><br>Koi API key nahi, sirf public read-only data, frontend mein koi secret nahi, order placement code hi nahi hai.</li>
+<li><b>Biggest limitation?</b><br>Ground truth simulated hai. Next step: real Trade Data replay with labelled stress days aur thresholds calibrate karna.</li>
+</ol>
+
+<!-- ================================================================ 22 -->
+<h2 class="pb">22. Limitations &amp; roadmap</h2>
+<h3>Limitations (honest)</h3>
+<ul>
+  <li>Validation ground truth simulated hai.</li>
+  <li>Delta public API mein historical IV/Greeks nahi; Trade Data format verify nahi hua (login).</li>
+  <li>Portfolio mock hai (read-only keys se real positions future work).</li>
+  <li>Thresholds judgement se set, real replay pe optimise nahi.</li>
+  <li>Fees cost estimate mein nahi.</li>
+  <li>SQLite + hash chain prototype-grade (production: WORM storage / external anchoring).</li>
+  <li>Median latency static se ~2.5 s zyada.</li>
+</ul>
+<h3>Roadmap</h3>
+<ol>
+  <li>Real Trade Data replay + labelled stress days → thresholds calibrate (cost-weighted objective).</li>
+  <li>Read-only account positions (READ-permission key, server-side).</li>
+  <li>Persistent per-contract IV baselines, fee-aware costs.</li>
+  <li>Multi-leg preflight (strangle/spread), Algo Builder condition block.</li>
+  <li>Delta-side preflight endpoint before <code>/v2/orders</code>; user research with Delta traders.</li>
+</ol>
+
+<!-- ================================================================ 23 -->
+<h2>23. Numbers cheat-sheet (ratt lo)</h2>
+<table>
+<tr><th>Number</th><th>Meaning</th></tr>
+<tr><td>709 / 7</td><td>Live BTC option contracts / expiries pulled</td></tr>
+<tr><td>305 · ~1e-4</td><td>Contracts repriced · median Greek error</td></tr>
+<tr><td>0.001 BTC</td><td>Contract value</td></tr>
+<tr><td>12:00 UTC</td><td>BTC options settlement</td></tr>
+<tr><td>0.16–0.90</td><td>SVI RMSE (vol pts) on real chain</td></tr>
+<tr><td>4 regimes · 12/28/50/95%</td><td>GMM on real BTC RV</td></tr>
+<tr><td>42%</td><td>Novel hours in latest walk-forward block</td></tr>
+<tr><td>5</td><td>ADWIN change points in 83 days (real)</td></tr>
+<tr><td>55</td><td>Automated tests passing</td></tr>
+<tr><td>13 ms</td><td>Per market update</td></tr>
+<tr><td>&lt;1%</td><td>Rate quota used in LIVE</td></tr>
+<tr><td>48 runs</td><td>Validation (6 scenarios × 8 seeds)</td></tr>
+<tr><td>100% / 100%</td><td>Event recall static / AEGIS</td></tr>
+<tr><td>52% → 83%</td><td>Alarm precision static → AEGIS</td></tr>
+<tr><td>40% → 0%</td><td>False alarms outside settle window</td></tr>
+<tr><td>5 s vs 7.5 s</td><td>Median detection static vs AEGIS</td></tr>
+<tr><td>88% (static 95%)</td><td>Stress-loss reduction vs unmonitored</td></tr>
+<tr><td>2.7×</td><td>More calm trades skipped by static</td></tr>
+<tr><td>2.5×</td><td>Better cost estimate vs mark</td></tr>
+<tr><td>178/178</td><td>Greek-limit violations blocked</td></tr>
+<tr><td>23 → 77</td><td>Demo risk score PASS → BLOCK</td></tr>
+<tr><td>$60k / $400 / $250 / $5k</td><td>Delta / vega / gamma / stress limits</td></tr>
+<tr><td>40 / 70</td><td>REVIEW / BLOCK score bands</td></tr>
+<tr><td>15 s · 0.45</td><td>Stale threshold · min confidence</td></tr>
+<tr><td>1 / 3 vol pts</td><td>Soft / hard slippage</td></tr>
+</table>
+
+<!-- ================================================================ 24 -->
+<h2>24. How to run &amp; test</h2>
+<pre>
+# One command (Windows) – builds UI, serves everything at http://localhost:8000
+powershell -ExecutionPolicy Bypass -File .\start.ps1
+
+# Manual
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python -m uvicorn backend.app.main:app --port 8000
+cd frontend &amp;&amp; npm install &amp;&amp; npm run dev        # hot-reload UI on :5173
+
+# Tests &amp; validation
+.venv\Scripts\python -m pytest -q                   # 55 tests
+cd frontend &amp;&amp; npm run lint &amp;&amp; npm run build
+.venv\Scripts\python -m replay_engine.evaluate --seeds 8   # ~7 min, SIMULATED
+.venv\Scripts\python -m data_connectors.capture --out data/captured   # fresh real snapshot
+</pre>
+<p>API docs automatically: <code>http://localhost:8000/docs</code>.</p>
+<p><b>Tests kya cover karte hain:</b> number parsing ("1.1669E+5"), symbol parsing, real REST/WS fixtures, chain building, CSV importer validation, REST retries/429/bad JSON/network fail, Black-Scholes parity &amp; IV, real-data Greek units, SVI recovery of known smile, too-few-points refusal, dislocation detection, real chain fit, calendar arbitrage, position Greeks, Taylor vs full reprice, VWAP hand calculation, insufficient depth, imbalance &amp; OFI hand cases, ADWIN shift vs noise, robust baseline floor, IsoForest, walk-forward leakage, state rules, GMM, all policy rules, JSON round-trip determinism, WebSocket reconnect &amp; heartbeat timeout, handler crash isolation, simulator determinism, stale scenario, injected shock detection, audit tamper detection, full API journey.</p>
+
+<!-- ================================================================ 25 -->
+<h2 class="pb">25. Glossary</h2>
+<table>
+<tr><th style="width:24%">Term</th><th>Meaning</th></tr>
+<tr><td>ADWIN</td><td>Adaptive Windowing — online algorithm jo data stream ke mean mein change detect karta hai</td></tr>
+<tr><td>ATM / OTM / ITM</td><td>At / out of / in the money</td></tr>
+<tr><td>BIC</td><td>Bayesian Information Criterion — model kitna complex ho (kitne clusters) choose karne ka score</td></tr>
+<tr><td>Book walk</td><td>Order book ke levels ek-ek karke consume karke average fill price nikalna</td></tr>
+<tr><td>Calendar arbitrage</td><td>Far expiry ka total variance near se kam ho — theoretical inconsistency</td></tr>
+<tr><td>Deterministic / pure function</td><td>Same input → hamesha same output, koi hidden state nahi</td></tr>
+<tr><td>Fail closed</td><td>Doubt mein safe side (block) choose karna</td></tr>
+<tr><td>Forward (F)</td><td>Expiry pe expected underlying price (parity se)</td></tr>
+<tr><td>GMM</td><td>Gaussian Mixture Model — data ko kuch Gaussian clusters ka mix maan ke regimes dhundhna</td></tr>
+<tr><td>Hash chain</td><td>Har record ka hash pichle hash pe depend → tamper detect</td></tr>
+<tr><td>Idempotent</td><td>Same request dobara → same result, duplicate nahi</td></tr>
+<tr><td>Isolation Forest</td><td>Random trees se outliers jaldi "isolate" hote hain → anomaly score</td></tr>
+<tr><td>MAD</td><td>Median Absolute Deviation — robust spread measure</td></tr>
+<tr><td>Mark price</td><td>Exchange ka fair price (PnL/liquidation ke liye), executable nahi</td></tr>
+<tr><td>OFI</td><td>Order-Flow Imbalance — best bid/ask pe supply-demand ka net change</td></tr>
+<tr><td>Parkinson vol</td><td>High-low range se volatility estimate</td></tr>
+<tr><td>Robust z-score</td><td>(x − median)/(1.4826·MAD)</td></tr>
+<tr><td>RR25 / BF25</td><td>25-delta risk reversal / butterfly — skew aur curvature</td></tr>
+<tr><td>Slippage</td><td>Expected (mid) vs actual fill price ka fark</td></tr>
+<tr><td>SVI</td><td>Stochastic Volatility Inspired — 5-parameter smile formula</td></tr>
+<tr><td>Total variance (w)</td><td>IV² × time to expiry</td></tr>
+<tr><td>VWAP</td><td>Volume-weighted average price</td></tr>
+<tr><td>Walk-forward</td><td>Sirf past pe train, future pe test — rolling</td></tr>
+</table>
+
+<!-- ================================================================ 26 -->
+<h2 class="pb">26. Copy-paste prompt for ChatGPT</h2>
+<p>Neeche wala poora box copy karo, ChatGPT mein paste karo, aur <b>saath mein ye PDF attach karo</b>.</p>
+<div class="prompt">You are my patient tutor and mock competition judge. I am attaching a PDF called "Delta AEGIS – Complete Project Guide". It describes a project my team (StarDust) built for the IIT Bombay Techfest × Delta Exchange Algo Trading Innovation Challenge, where we are finalists. I need to understand every part of it well enough to explain and defend it to expert judges in finance, quant and software.
+
+Please teach me in simple Hinglish (Hindi + English mix, Roman script), but keep all technical terms in English. Go step by step and wait for me after each step before continuing.
+
+Step 1 – Give me a 5-line summary of what AEGIS is, what problem it solves, and what it does NOT do.
+Step 2 – Teach the finance basics from section 3 (options, IV, smile/skew, term structure, Greeks and their Delta API units, mark price vs executable price, order book, slippage) with one small numeric example each.
+Step 3 – Explain each module one by one (sections 8 to 13): volatility surface/SVI, liquidity/book walk/OFI, ADWIN and the state rules, GMM regimes, Greeks & stress formula, robust z-score and gated baselines, Isolation Forest, model confidence, and the risk policy (8 weighted components + 14 rules). For each: what it does, why we chose it, the key formula in plain words, and one line I can say to a judge.
+Step 4 – Explain the audit trail, reproducibility, fail-safe design, simulator, the 6 scenarios and DEMO vs LIVE mode.
+Step 5 – Explain the validation (section 18): the three systems compared, the design, and what each key number means, including the honest negatives. Make sure I understand that these results are simulated and how to say that confidently.
+Step 6 – Walk me through the 3-minute demo script and the exact numbers I should remember.
+Step 7 – Act as a strict judge. Ask me 15 tough questions one at a time (mix of finance, ML, engineering, product and business). After each answer, score me out of 10, correct me, and show a stronger answer.
+Step 8 – Give me a one-page cheat sheet of things to memorise and the 5 claims I must never overstate.
+
+Rules: Only use facts from the PDF. If something is not in the PDF, say so instead of guessing. Never invent numbers. Keep each explanation short, with analogies where useful.</div>
+<p class="small">Tip: GPT se ye bhi bolo — "Ab mujhse demo ka pitch bulwao aur feedback do". Aur team ke har member ko ye PDF + prompt bhejo taaki sabki tayyari ho.</p>
+
+</body>
+</html>

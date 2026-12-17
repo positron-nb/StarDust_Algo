@@ -22,6 +22,8 @@ from replay_engine.scenarios import INJECTABLE, SCENARIOS
 from replay_engine.simulator import MarketSimulator
 from risk_engine.config import PolicyConfig
 from risk_engine.policy import MODEL_VERSION, PreflightInputs, decide
+from data_connectors.delta_private import DeltaPrivateClient, PrivateConfig
+from risk_engine.alternatives import find_alternatives
 from risk_engine.preflight import default_mock_portfolio, exposure_dict, gather_inputs, stress_worst
 from .audit import AuditLog
 from .historical import regime_model
@@ -61,6 +63,13 @@ class AegisEngine:
         self.last_live_poll = 0.0
         self.version = 0  # increments on every market update (for UI cache keys)
         self.injections: list[dict] = []
+        self.private = DeltaPrivateClient(PrivateConfig.from_env())
+        self.portfolio_source: dict[str, str] = {}
+        # session "value for Delta" ledger: what AEGIS changed about real order flow
+        self.value = {"preflights": 0, "pass": 0, "review": 0, "block": 0, "alternatives_offered": 0,
+                      "orders_prepared": 0, "orders_from_alternative": 0, "premium_from_alternatives_usd": 0.0,
+                      "orders_sent_live": 0, "orders_dry_run": 0, "blocked_orders_refused": 0,
+                      "slippage_avoided_usd": 0.0, "events": []}
         self.load_scenario("normal", 7, record=False)
 
     # ================================================================ scenario control
@@ -353,6 +362,72 @@ class AegisEngine:
         return self.portfolio(u)
 
     # ================================================================ preflight + audit
+    # ================================================================ alternatives, account, orders
+    def alternatives(self, u: str, trade: ProposedTrade, request_id: Optional[str] = None) -> dict:
+        rid = request_id or uuid.uuid4().hex
+        with self.lock:
+            st = self._st(u)
+            r = find_alternatives(rid, trade, st.snapshot, st.monitor, st.out, list(st.positions), self.config, st.clock,
+                                  paused=self.paused)
+        if r["alternatives"]:
+            self.value["alternatives_offered"] += 1
+        r["source"] = st.snapshot.source.value
+        return r
+
+    def account_status(self) -> dict:
+        return {**self.private.cfg.public(), "portfolio_source": self.portfolio_source}
+
+    def load_account_positions(self, u: str) -> dict:
+        """Replace the mock book for underlying u with the account's real option positions (read-only)."""
+        raw = self.private.positions()
+        with self.lock:
+            st = self._st(u)
+            listed = {q.symbol for q in st.snapshot.quotes}
+            pos = [Position(p["product_symbol"], float(p.get("size") or 0)) for p in raw
+                   if p.get("product_symbol") in listed and float(p.get("size") or 0) != 0]
+            st.positions = pos
+            self.portfolio_source[u] = "account"
+        self.audit.append("EVENT", f"loaded {len(pos)} real {u} option positions from Delta account",
+                          {"event": "account_positions", "underlying": u, "count": len(pos)})
+        return self.portfolio(u)
+
+    def submit_order(self, u: str, order: dict, request_id: str, acknowledge_review: bool,
+                     from_alternative: bool = False, original_symbol: Optional[str] = None) -> dict:
+        """Re-run the preflight on exactly this order, then refuse BLOCK, require acknowledgement for REVIEW,
+        and only then send (live) or rehearse (dry_run) it through the signed Delta client."""
+        trade = ProposedTrade(order["product_symbol"], order["side"], float(order["size"]))
+        a = self.preflight(u, trade, f"order-{request_id}")
+        decision = a["decision"]
+        if decision == "BLOCK":
+            self.value["blocked_orders_refused"] += 1
+            self.audit.append("EVENT", f"order refused: BLOCK {trade.side} {trade.quantity:g} {trade.symbol}",
+                              {"event": "order_refused", "order": order, "decision_audit_id": a["audit_id"]})
+            raise PermissionError(f"AEGIS refuses to send this order: BLOCK ({a['headline']})")
+        if decision == "REVIEW" and not acknowledge_review:
+            raise PermissionError("Decision is REVIEW: the trader must acknowledge the review before sending")
+        result = self.private.place_order(order)
+        fill = a["inputs"]["liquidity"]["fill"]
+        premium = (fill.get("vwap") or 0.0) * trade.quantity * 0.001
+        self.value["orders_prepared"] += 1
+        self.value["orders_sent_live" if result["sent"] else "orders_dry_run"] += 1
+        if from_alternative:
+            self.value["orders_from_alternative"] += 1
+            self.value["premium_from_alternatives_usd"] += premium
+        self.value["events"] = (self.value["events"] + [{
+            "time": datetime.now(timezone.utc).isoformat(), "symbol": trade.symbol, "side": trade.side, "size": trade.quantity,
+            "decision": decision, "mode": result["mode"], "from_alternative": from_alternative,
+            "original_symbol": original_symbol, "premium_usd": premium}])[-50:]
+        rec, _ = self.audit.append("EVENT", f"order {result['mode']}: {trade.side} {trade.quantity:g} {trade.symbol} ({decision})",
+                                   {"event": "order", "order": order, "decision": decision, "decision_audit_id": a["audit_id"],
+                                    "result": result, "from_alternative": from_alternative})
+        return {"decision": decision, "decision_audit_id": a["audit_id"], "order_audit_id": rec["id"], **result}
+
+    def value_report(self) -> dict:
+        v = dict(self.value)
+        n = max(v["preflights"], 1)
+        v["share_blocked_or_review_pct"] = (v["review"] + v["block"]) / n * 100
+        return v
+
     def preflight(self, u: str, trade: ProposedTrade, request_id: Optional[str] = None) -> dict:
         rid = request_id or uuid.uuid4().hex
         existing = self.audit.get_by_key(f"preflight:{rid}")
@@ -370,6 +445,8 @@ class AegisEngine:
                        "assessment": a.model_dump(), "mode": self.mode, "data_label": self.data_label(),
                        "scenario": self.scenario_key if self.mode == "DEMO" else None, "step": st.out.step,
                        "market_clock": st.clock.isoformat()}
+        self.value["preflights"] += 1
+        self.value[a.decision.lower()] += 1
         rec, _ = self.audit.append("DECISION", f"{a.decision} {trade.side} {trade.quantity:g} {trade.symbol} (score {a.risk_score:.0f})",
                                    payload, key=f"preflight:{rid}")
         return {"audit_id": rec["id"], "idempotent_replay": False, "inputs": inputs.model_dump(), **a.model_dump()}

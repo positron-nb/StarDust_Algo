@@ -27,6 +27,18 @@ from risk_engine.config import PolicyConfig
 from .engine import AegisEngine
 from .historical import public_context
 
+def _load_dotenv(path: Path) -> None:
+    """Minimal .env loader (KEY=VALUE lines); real environment variables take precedence."""
+    if path.exists():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                k, v = line.split("=", 1)
+                os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+
+
+_load_dotenv(Path(__file__).resolve().parents[2] / ".env")
+
 logging.basicConfig(level=os.environ.get("AEGIS_LOG_LEVEL", "INFO"),
                     format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("aegis.api")
@@ -300,6 +312,62 @@ def preflight(req: TradeReq):
         return engine.preflight(req.underlying, req.trade(), req.client_request_id)
     except Exception as e:
         _err(e)
+
+
+class AltReq(TradeReq):
+    pass
+
+
+class OrderReq(BaseModel):
+    underlying: Literal["BTC", "ETH"] = "BTC"
+    order: dict
+    client_request_id: str = Field(..., min_length=4, max_length=64)
+    acknowledge_review: bool = False
+    from_alternative: bool = False
+    original_symbol: Optional[str] = None
+
+
+@app.post("/api/preflight/alternatives")
+def alternatives(req: AltReq):
+    try:
+        return engine.alternatives(req.underlying, req.trade(), req.client_request_id)
+    except Exception as e:
+        _err(e)
+
+
+@app.get("/api/account/status")
+def account_status():
+    return engine.account_status()
+
+
+@app.post("/api/account/{underlying}/load-positions")
+def load_positions(underlying: str):
+    try:
+        return engine.load_account_positions(underlying.upper())
+    except Exception as e:
+        if e.__class__.__name__ == "DeltaAPIError":
+            raise HTTPException(502, str(e))
+        _err(e)
+
+
+@app.post("/api/orders/submit")
+def submit_order(req: OrderReq):
+    o = req.order
+    required = {"product_symbol", "size", "side", "order_type"}
+    if not required.issubset(o) or o["side"] not in ("buy", "sell") or not isinstance(o["size"], int) or o["size"] < 1:
+        raise HTTPException(422, f"order must contain {sorted(required)} with integer size >= 1")
+    try:
+        return engine.submit_order(req.underlying, o, req.client_request_id, req.acknowledge_review,
+                                   req.from_alternative, req.original_symbol)
+    except Exception as e:
+        if e.__class__.__name__ == "DeltaAPIError":
+            raise HTTPException(502, str(e))
+        _err(e)
+
+
+@app.get("/api/value")
+def value():
+    return engine.value_report()
 
 
 @app.get("/api/audit")

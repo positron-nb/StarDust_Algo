@@ -3,6 +3,7 @@ import { ArrowRight, CheckCircle2, Info, Sparkles, XCircle } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { TT_STYLE } from '../components/chartUtils'
+import Alternatives from '../components/Alternatives'
 import {Button, DecisionBadge, Empty, ErrorNote, Input, Kv, Panel, ScoreRing, Select, SourceBadge, StateBadge } from '../components/ui'
 import { api, type Assessment, type Chain } from '../lib/api'
 import { DECISION_COLOR, FEATURE_LABEL, fmt } from '../lib/format'
@@ -139,12 +140,13 @@ export default function PreflightPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [c?.underlying, selectedSymbol])
 
-  const analyse = async () => {
-    if (!symbol) return
+  const analyse = async (over?: { symbol: string; qty: number }) => {
+    const sym = over?.symbol ?? symbol
+    if (!sym) return
     setBusy(true)
     setErr(null)
     try {
-      const r = await api.post<Assessment>('/preflight', { underlying, symbol, side, quantity: Number(qty) })
+      const r = await api.post<Assessment>('/preflight', { underlying, symbol: sym, side, quantity: over?.qty ?? Number(qty) })
       setHistory((h) => [r, ...h].slice(0, 6))
     } catch (e) {
       setErr((e as Error).message)
@@ -174,7 +176,7 @@ export default function PreflightPage() {
       <Panel
         className="col-span-12"
         title="Trade preflight"
-        subtitle="Construct a proposed options trade. AEGIS runs the full engine (surface, liquidity, regime, Greeks, policy) and returns an explainable PASS / REVIEW / BLOCK. No order is sent anywhere."
+        subtitle="Construct a proposed options trade. AEGIS runs the full engine (surface, liquidity, regime, Greeks, policy) and returns an explainable PASS / REVIEW / BLOCK. Orders are only sent from the order ticket below, after a fresh preflight."
       >
         <div className="flex flex-wrap items-end gap-3">
           <Select label="Underlying" value={underlying} onChange={() => {}} options={[{ value: underlying, label: underlying }]} />
@@ -195,7 +197,7 @@ export default function PreflightPage() {
           <Button variant="ghost" onClick={suggest} title="Sell ~20-delta ~2-day put - a common premium-selling trade">
             <Sparkles size={14} /> Demo trade
           </Button>
-          <Button variant="primary" onClick={analyse} disabled={busy || !symbol || !(Number(qty) > 0)} className="px-5">
+          <Button variant="primary" onClick={() => analyse()} disabled={busy || !symbol || !(Number(qty) > 0)} className="px-5">
             {busy ? 'Analysing…' : 'Analyse'}
           </Button>
         </div>
@@ -237,6 +239,21 @@ export default function PreflightPage() {
               <ScoreRing score={a.model_confidence * 100} label="Model confidence" color="#a48bfa" />
             </div>
           </section>
+
+          <Alternatives
+            a={a}
+            underlying={underlying}
+            onUse={(s2, q2) => {
+              const q = c?.quotes.find((x) => x.symbol === s2)
+              if (q) {
+                setType(q.option_type)
+                setExpiry(q.expiry)
+                setStrike(q.strike)
+              }
+              setQty(String(q2))
+              analyse({ symbol: s2, qty: q2 })
+            }}
+          />
 
           <Panel className="col-span-12 md:col-span-6 xl:col-span-3" title="Market & surface">
             <div className="mb-2">

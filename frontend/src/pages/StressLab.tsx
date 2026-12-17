@@ -145,9 +145,26 @@ export default function StressLab() {
         }
         subtitle="Clearly-labelled mock book (short ~25Δ 2-day strangle + long ~28-day straddle). Private account access is optional and not required."
         actions={
-          <Button size="sm" variant="ghost" onClick={() => api.post(`/portfolio/${underlying}/reset`).then(() => { pf.reload(); toast('Mock portfolio reset', 'ok') })}>
-            <RotateCcw size={13} /> Reset
-          </Button>
+          <div className="flex gap-2">
+            <Button
+              size="sm"
+              title="Read your real option positions from your Delta account (needs DELTA_API_KEY on the server)"
+              onClick={() =>
+                api
+                  .post(`/account/${underlying}/load-positions`)
+                  .then(() => {
+                    pf.reload()
+                    toast('Loaded real positions from your Delta account', 'ok')
+                  })
+                  .catch((e) => toast((e as Error).message, 'error'))
+              }
+            >
+              Load my Delta positions
+            </Button>
+            <Button size="sm" variant="ghost" onClick={() => api.post(`/portfolio/${underlying}/reset`).then(() => { pf.reload(); toast('Mock portfolio reset', 'ok') })}>
+              <RotateCcw size={13} /> Mock book
+            </Button>
+          </div>
         }
         bodyClass="p-0"
       >

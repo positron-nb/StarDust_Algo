@@ -1,7 +1,7 @@
 """LIVE mode: read-only public Delta Exchange India market data.
 
 * REST polling of the full option chain per underlying (tickers weight 3 -> 2
-  underlyings every 10 s = 180 weight / 5 min, ~1% of the documented quota)
+  underlyings every 3 s = 600 weight / 5 min, ~3% of the documented quota)
 * on-demand L2 order books for preflight (cached 3 s)
 * WebSocket (public endpoint) for spot_price + product_updates with heartbeat
   monitoring; disruption events mark products non-operational
@@ -40,7 +40,7 @@ class LiveStatus:
 
 
 class LiveFeed:
-    def __init__(self, underlyings=("BTC", "ETH"), poll_seconds: float = 10.0):
+    def __init__(self, underlyings=("BTC", "ETH"), poll_seconds: float = 3.0):
         self.underlyings = list(underlyings)
         self.poll_seconds = poll_seconds
         self.rest = DeltaRestClient()

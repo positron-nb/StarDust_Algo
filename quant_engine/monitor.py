@@ -209,7 +209,8 @@ class MarketMonitor:
                         math.log10(q.bid_size + q.ask_size))
         # model confidence
         comp = {
-            "baseline_coverage": min(1.0, min(len(self.baselines["atm_iv"].values), len(self.baselines["spread"].values)) / 80.0),
+            "baseline_coverage": min(1.0, min(len(self.baselines["atm_iv"].values), len(self.baselines["spread"].values))
+                                     / max(self.warmup, 40)),
             "surface_fit": surf.fit_quality if surf else 0.0,
             "feature_completeness": sum(v is not None for v in feats.values()) / len(FEATURES),
             "data_freshness": 1.0 if (connected and data_age is not None and data_age <= self.th.stale_seconds) else 0.0,

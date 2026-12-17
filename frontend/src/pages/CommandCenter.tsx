@@ -5,6 +5,7 @@ import {DecisionBadge, Empty, Kv, Meter, Panel, ScoreRing, SourceBadge, Stat, St
 import type { Status, UnderlyingStatus } from '../lib/api'
 import { FEATURE_LABEL, fmt, STATE_META } from '../lib/format'
 import { useApi, useStore } from '../lib/store'
+import ValuePanel from '../components/ValuePanel'
 
 interface AuditRow {
   id: number
@@ -204,6 +205,7 @@ export default function CommandCenter() {
           </table>
         )}
       </Panel>
+      <ValuePanel version={st.version} />
     </div>
   )
 }

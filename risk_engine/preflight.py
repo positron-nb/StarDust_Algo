@@ -72,14 +72,16 @@ def gather_inputs(
     now: datetime,
     book: Optional[OrderBook] = None,
     paused: bool = False,
+    smiles: Optional[dict] = None,
 ) -> PreflightInputs:
+    """``smiles`` optionally maps expiry -> SmileFit so many candidate trades can share one fit."""
     q: Optional[OptionQuote] = next((x for x in snap.quotes if x.symbol == trade.symbol), None)
     if q is None:
         raise KeyError(f"unknown or unquoted contract {trade.symbol}")
     # contract IV residual vs its fitted smile
     res_pts = res_z = None
-    smile = None
-    if mout.surface is not None:
+    smile = (smiles or {}).get(q.expiry)
+    if smile is None and mout.surface is not None:
         smile = next((s for s in mout.surface.smiles if s.expiry == q.expiry), None)
     if smile is None:
         smile = build_surface(snap, now, expiries=[q.expiry]).smiles[0]
