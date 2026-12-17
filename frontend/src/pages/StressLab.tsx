@@ -19,6 +19,7 @@ interface Line {
 }
 interface Portfolio {
   label: string
+  source?: string
   positions: { symbol: string; quantity: number }[]
   exposure: { spot: number; delta: number; delta_usd: number; gamma: number; gamma_usd_1pct: number; vega: number; theta: number; lines: Line[]; limitations: string[] }
   stress_worst_usd: number
@@ -140,10 +141,10 @@ export default function StressLab() {
         className="col-span-12 xl:col-span-7"
         title={
           <span className="flex items-center gap-2">
-            Portfolio exposure <SourceBadge s="SIMULATED" />
+            Portfolio exposure <SourceBadge s={p?.source === "account" ? "LIVE" : "SIMULATED"} />
           </span>
         }
-        subtitle="Clearly-labelled mock book (short ~25Δ 2-day strangle + long ~28-day straddle). Private account access is optional and not required."
+        subtitle={p?.source === "account" ? "Real option positions read from your Delta account with your API key (read-only)." : "Clearly-labelled mock book (short ~25Δ 2-day strangle + long ~28-day straddle). Load your real Delta positions with your API key."}
         actions={
           <div className="flex gap-2">
             <Button

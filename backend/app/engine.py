@@ -319,7 +319,9 @@ class AegisEngine:
             cfg = self.config
             worst = stress_worst(e, cfg)
             return {
-                "underlying": u, "label": "SIMULATED mock portfolio (no private account access)",
+                "underlying": u, "label": ("REAL positions from your Delta account (read via API key)" if self.portfolio_source.get(u) == "account"
+                          else "SIMULATED mock portfolio (no private account access)"),
+                "source": self.portfolio_source.get(u, "mock"),
                 "positions": [{"symbol": p.symbol, "quantity": p.quantity} for p in st.positions],
                 "exposure": e.to_dict(), "stress_worst_usd": worst,
                 "limits": {
@@ -359,6 +361,7 @@ class AegisEngine:
         with self.lock:
             st = self._st(u)
             st.positions = default_mock_portfolio(st.snapshot, st.clock)
+            self.portfolio_source[u] = "mock"
         return self.portfolio(u)
 
     # ================================================================ preflight + audit
