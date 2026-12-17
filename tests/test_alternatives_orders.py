@@ -101,3 +101,17 @@ def test_order_api_refuses_block_and_rehearses_pass(client):
     assert v["orders_from_alternative"] >= 1 and v["blocked_orders_refused"] >= 1
     bad = client.post("/api/orders/submit", json={"underlying": "BTC", "order": {"size": 1}, "client_request_id": "test-bad"})
     assert bad.status_code == 422
+
+
+def test_live_orders_refused_through_public_link(client):
+    import backend.app.main as m
+
+    old = m.engine.private.cfg.order_mode
+    m.engine.private.cfg.order_mode = "live"
+    try:
+        r = client.post("/api/orders/submit", headers={"CF-Connecting-IP": "1.2.3.4"},
+                        json={"underlying": "BTC", "order": {"product_symbol": "P-BTC-1-010101", "size": 1, "side": "sell", "order_type": "limit_order"},
+                              "client_request_id": "test-remote"})
+        assert r.status_code == 403 and "localhost" in r.json()["detail"]
+    finally:
+        m.engine.private.cfg.order_mode = old

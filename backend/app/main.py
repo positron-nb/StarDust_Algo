@@ -15,7 +15,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal, Optional
 
-from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -351,8 +351,14 @@ def load_positions(underlying: str):
 
 
 @app.post("/api/orders/submit")
-def submit_order(req: OrderReq):
+def submit_order(req: OrderReq, request: Request):
     o = req.order
+    # Public-link safety: a request that arrived through a tunnel/proxy (it carries forwarding headers) may never
+    # send a LIVE order on the owner's account. It still gets the full ticket and dry run.
+    via_proxy = any(h in request.headers for h in ("cf-connecting-ip", "x-forwarded-for", "x-real-ip"))
+    remote_live_ok = os.environ.get("AEGIS_ALLOW_REMOTE_LIVE_ORDERS", "0") == "1"
+    if engine.private.cfg.order_mode == "live" and via_proxy and not remote_live_ok:
+        raise HTTPException(403, "Live orders can only be sent from the owner's machine (localhost), not via the public link")
     required = {"product_symbol", "size", "side", "order_type"}
     if not required.issubset(o) or o["side"] not in ("buy", "sell") or not isinstance(o["size"], int) or o["size"] < 1:
         raise HTTPException(422, f"order must contain {sorted(required)} with integer size >= 1")
