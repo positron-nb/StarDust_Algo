@@ -1,0 +1,18 @@
+# Render Blueprint for Delta AEGIS (Render dashboard -> New -> Blueprint -> pick this repo).
+# Public demo deployment: DEMO mode + dry-run orders. Do NOT add Delta API keys here:
+# the URL is public, so anyone could load the account's positions.
+services:
+  - type: web
+    name: delta-aegis
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free            # sleeps after ~15 min idle; "starter" stays on
+    region: singapore     # closest Render region to India
+    healthCheckPath: /api/status
+    autoDeploy: true
+    envVars:
+      - key: AEGIS_ORDER_MODE
+        value: dry_run
+      # optional: real Claude trader briefing (falls back to a rule-based template without it)
+      - key: ANTHROPIC_API_KEY
+        sync: false

@@ -1,0 +1,26 @@
+# secrets never enter the image
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# local environments and build output (rebuilt inside the image)
+.git
+.venv
+**/__pycache__
+**/*.pyc
+.pytest_cache
+frontend/node_modules
+frontend/dist
+
+# runtime state - the container starts with a fresh audit log
+data/aegis_audit.db
+data/*.db-journal
+
+# not needed to run the service
+pitch
+docs/guide
+.claude
+.vscode
+.idea
