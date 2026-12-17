@@ -85,8 +85,10 @@ class DeltaPrivateClient:
             preview = {"method": "POST", "url": self.cfg.base_url + "/v2/orders", "body": order,
                        "signed": self.cfg.configured,
                        "headers": ["api-key", "timestamp", "signature", "User-Agent", "Content-Type"]}
-            return {"sent": False, "mode": "dry_run", "request": preview,
-                    "message": "Dry run: the signed order was built but not sent. Set AEGIS_ORDER_MODE=live in .env to send."}
+            msg = ("Dry run: the signed order was built but not sent. Set AEGIS_ORDER_MODE=live in .env to send."
+                   if self.cfg.configured else
+                   "Dry run: the order was built but not sent (no Delta API key on this server, so it is not signed).")
+            return {"sent": False, "mode": "dry_run", "request": preview, "message": msg}
         data = self._send("POST", "/v2/orders", body)
         return {"sent": True, "mode": "live", "result": data.get("result")}
 
