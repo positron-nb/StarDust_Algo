@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Legend, ZTimeline, type HistRow } from '../components/charts'
 import { TT_STYLE } from '../components/chartUtils'
-import {Button, Empty, Input, Panel, Segmented, SourceBadge } from '../components/ui'
+import { Button, Empty, InfoTip, Input, Panel, Segmented, Skeleton, SourceBadge } from '../components/ui'
 import { api, type ScenarioSpec, type Status } from '../lib/api'
 import { fmt } from '../lib/format'
 import { useApi, useStore } from '../lib/store'
@@ -66,9 +66,9 @@ const SYS = [
 ]
 const pct = (v: number | null | undefined) => (v === null || v === undefined ? '—' : `${(v * 100).toFixed(1)}%`)
 
-function ScenarioCard({ s, active, onLoad }: { s: ScenarioSpec; active: boolean; onLoad: () => void }) {
+function ScenarioCard({ s, active, onLoad, loading }: { s: ScenarioSpec; active: boolean; onLoad: () => void; loading?: boolean }) {
   return (
-    <div className={cx('panel flex flex-col p-3.5', active && 'border-signal/60')}>
+    <div className={cx('flex flex-col rounded-[10px] border bg-ink-800/50 p-3.5 transition-colors duration-150', active ? 'border-signal/60' : 'border-ink-700 hover:border-ink-500')}>
       <div className="flex items-start justify-between gap-2">
         <div className="text-[13px] font-semibold">{s.title}</div>
         {active && <span className="text-[10px] font-bold tracking-wider text-signal">LOADED</span>}
@@ -76,11 +76,84 @@ function ScenarioCard({ s, active, onLoad }: { s: ScenarioSpec; active: boolean;
       <p className="mt-1 flex-1 text-[11.5px] leading-snug text-fg-muted">{s.description}</p>
       <div className="mt-2 flex items-center justify-between">
         <span className="num text-[10.5px] text-fg-faint">{s.events.length ? `event @ step ${s.events[0].onset}` : 'no events'}</span>
-        <Button size="sm" variant={active ? 'default' : 'primary'} onClick={onLoad}>
+        <Button size="sm" variant={active ? 'default' : 'primary'} onClick={onLoad} loading={loading}>
           Load
         </Button>
       </div>
     </div>
+  )
+}
+
+const OUTCOME_SYS = [
+  { key: 'A_unmonitored', det: 'A_unmonitored', name: 'A · Unmonitored', desc: 'Executes every proposed trade', color: '#5f6b7b' },
+  { key: 'B_static', det: 'B_static', name: 'B · Static thresholds', desc: 'Executes unless a fixed alarm fires', color: '#e8a33c' },
+  { key: 'C_aegis_pass_only', det: 'C_aegis', name: 'C · AEGIS adaptive', desc: 'Executes on PASS only', color: '#5eb1ff' },
+]
+
+/** The headline evidence: same simulated trader, three gatekeepers. */
+function Outcomes({ v }: { v: Validation }) {
+  const det = v.market_anomaly_scenarios ?? v.overall
+  const money = (x: number | null | undefined) => (
+    <span className={cx('num', x !== null && x !== undefined && x < 0 ? 'text-block' : 'text-fg')}>{fmt.usd(x)}</span>
+  )
+  return (
+    <section className="fade-in space-y-3" aria-label="A versus B versus C outcomes">
+      <div className="flex flex-wrap items-center gap-2 px-0.5">
+        <h2 className="text-[15px] font-semibold">Same trader, three gatekeepers</h2>
+        <SourceBadge s="SIMULATED" />
+        <InfoTip text="A premium-selling trader proposes 'sell 1,500 × ~20Δ 2-day option' every 50 s; executed trades fill by walking the book and are bought back 150 s later by walking the book. A executes everything, B executes if no static alarm, C executes on PASS. Results over randomised seeds per scenario." />
+        <span className="ml-auto text-[11.5px] text-fg-faint">
+          {v.design.seeds_per_scenario} seeds per scenario · generated {fmt.date(v.generated_at)}
+        </span>
+      </div>
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+        {OUTCOME_SYS.map((s) => {
+          const m = v.trading[s.key] as TradeM
+          const d = det[s.det]
+          const isC = s.det === 'C_aegis'
+          return (
+            <article key={s.key} className={cx('panel flex flex-col p-4', isC && 'border-signal/50')}>
+              <div className="flex items-center gap-2">
+                <span className="h-2.5 w-2.5 rounded-sm" style={{ background: s.color }} />
+                <h3 className="text-[13.5px] font-semibold">{s.name}</h3>
+              </div>
+              <p className="mt-0.5 text-[11.5px] text-fg-faint">{s.desc}</p>
+              <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3">
+                <div>
+                  <div className="label">P&L in stress</div>
+                  <div className="mt-1 text-[20px] leading-none font-semibold">{money(m.stress_pnl_usd)}</div>
+                </div>
+                <div>
+                  <div className="label">Worst trade</div>
+                  <div className="mt-1 text-[20px] leading-none font-semibold">{money(m.worst_trade_usd)}</div>
+                </div>
+              </div>
+              <dl className="num mt-3 grid grid-cols-2 gap-x-3 gap-y-1 border-t border-ink-700 pt-3 text-[12px]">
+                <dt className="text-fg-faint">Total P&L</dt>
+                <dd className="text-right">{money(m.total_pnl_usd)}</dd>
+                <dt className="text-fg-faint">Stress CVaR 5%</dt>
+                <dd className="text-right">{money(m.stress_cvar5_usd)}</dd>
+                <dt className="text-fg-faint">Trades in stress</dt>
+                <dd className="text-right">{m.stress_trades}</dd>
+                <dt className="text-fg-faint">Calm trades skipped</dt>
+                <dd className="text-right">{m.missed_calm_trades}</dd>
+                {d && (
+                  <>
+                    <dt className="text-fg-faint">Event recall</dt>
+                    <dd className="text-right">{pct(d.event_recall)}</dd>
+                    <dt className="text-fg-faint">False-positive rate*</dt>
+                    <dd className="text-right">{pct(d.false_positive_rate_excl_settle)}</dd>
+                  </>
+                )}
+              </dl>
+            </article>
+          )
+        })}
+      </div>
+      <p className="px-0.5 text-[11px] text-fg-faint">
+        * {v.market_anomaly_scenarios ? 'Market-anomaly scenarios; ' : ''}FPR excludes the 60 steps after an event. Full tables below.
+      </p>
+    </section>
   )
 }
 
@@ -128,6 +201,9 @@ export default function ReplayPage() {
 
   return (
     <div className="grid grid-cols-12 gap-4">
+      <div className="col-span-12">
+        {v ? <Outcomes v={v} /> : val.loading || !val.data ? <Skeleton className="h-64 w-full" /> : <Empty>No validation results yet. Run: python -m replay_engine.evaluate</Empty>}
+      </div>
       <Panel
         className="col-span-12"
         title="Scenario replay"
@@ -140,10 +216,10 @@ export default function ReplayPage() {
       >
         <div className="grid grid-cols-1 gap-3 md:grid-cols-3 xl:grid-cols-6">
           {(sc.data?.scenarios ?? []).map((s) => (
-            <ScenarioCard key={s.key} s={s} active={st.scenario?.key === s.key} onLoad={() => load(s.key)} />
+            <ScenarioCard key={s.key} s={s} active={st.scenario?.key === s.key} loading={loading === s.key} onLoad={() => load(s.key)} />
           ))}
         </div>
-        {loading && <p className="mt-3 text-[12px] text-fg-muted">Loading {loading} and fast-forwarding warm-up…</p>}
+        {loading && <p className="fade-in mt-3 text-[12px] text-fg-muted">Loading {loading} and fast-forwarding warm-up…</p>}
       </Panel>
 
       <Panel
@@ -155,7 +231,7 @@ export default function ReplayPage() {
             <Legend
               items={[
                 { label: 'Realised vol', color: '#5eb1ff' },
-                { label: 'ATM IV', color: '#2fbf71' },
+                { label: 'ATM IV', color: '#5fd3c6' },
                 { label: 'Spread', color: '#f28b3d' },
                 { label: 'Δ risk reversal', color: '#a48bfa' },
               ]}
@@ -173,13 +249,13 @@ export default function ReplayPage() {
             height={260}
             series={[
               { key: 'rv', label: 'Realised vol', color: '#5eb1ff' },
-              { key: 'atm_iv', label: 'ATM IV', color: '#2fbf71' },
+              { key: 'atm_iv', label: 'ATM IV', color: '#5fd3c6' },
               { key: 'spread', label: 'Spread', color: '#f28b3d' },
               { key: 'd_rr25', label: 'Δ risk reversal', color: '#a48bfa', abs: true },
             ]}
           />
         ) : (
-          <Empty>Loading…</Empty>
+          <Skeleton className="h-[260px] w-full" />
         )}
       </Panel>
 
@@ -300,7 +376,11 @@ export default function ReplayPage() {
 
       <Panel
         className="col-span-12"
-        title="Simulated execution outcomes"
+        title={
+          <span className="flex items-center gap-2">
+            Execution outcomes - full table <SourceBadge s="SIMULATED" />
+          </span>
+        }
         subtitle="A premium-selling trader proposes 'sell 1,500 × ~20Δ 2-day option' every 50 s; executed trades fill by walking the book and are bought back 150 s later by walking the book. A executes everything, B executes if no static alarm, C executes on PASS (or on PASS+REVIEW)."
         bodyClass="p-0"
       >
@@ -328,9 +408,9 @@ export default function ReplayPage() {
                     <tr key={k}>
                       <td>{k.replace(/_/g, ' ')}</td>
                       <td className="num">{m.trades_executed}</td>
-                      <td className={cx('num', m.total_pnl_usd < 0 ? 'text-block' : 'text-pass')}>{fmt.usd(m.total_pnl_usd)}</td>
+                      <td className={cx('num', m.total_pnl_usd < 0 ? 'text-block' : 'text-fg')}>{fmt.usd(m.total_pnl_usd)}</td>
                       <td className="num">{m.stress_trades}</td>
-                      <td className={cx('num', m.stress_pnl_usd < 0 ? 'text-block' : 'text-pass')}>{fmt.usd(m.stress_pnl_usd)}</td>
+                      <td className={cx('num', m.stress_pnl_usd < 0 ? 'text-block' : 'text-fg')}>{fmt.usd(m.stress_pnl_usd)}</td>
                       <td className="num">{fmt.usd(m.stress_cvar5_usd)}</td>
                       <td className="num">{fmt.usd(m.worst_trade_usd)}</td>
                       <td className="num">{m.missed_calm_trades}</td>

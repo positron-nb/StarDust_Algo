@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Legend } from '../components/charts'
 import { stateBands, TT_STYLE } from '../components/chartUtils'
-import {Empty, ErrorNote, Kv, Panel, Select, SourceBadge, Stat } from '../components/ui'
+import { Empty, ErrorNote, Kv, Meter, Panel, Select, Skeleton, SourceBadge, Stat } from '../components/ui'
 import type { Fill, Quote } from '../lib/api'
 import { fmt, STATE_META } from '../lib/format'
 import { useApi, useStore } from '../lib/store'
@@ -43,9 +43,9 @@ function Ladder({ book, mid }: { book: NonNullable<Liq['book']>; mid: number }) 
     <div key={`${side}${p}`} className="relative grid grid-cols-[1fr_1fr_1fr] items-center px-3 py-[3px] text-[12px]">
       <div
         className="absolute inset-y-[2px] right-0 rounded-l-sm"
-        style={{ width: `${(s / max) * 100}%`, background: side === 'a' ? '#f0524f22' : '#2fbf7122' }}
+        style={{ width: `${(s / max) * 100}%`, background: side === 'a' ? '#f0524f22' : '#5eb1ff22' }}
       />
-      <span className={cx('num relative', side === 'a' ? 'text-block' : 'text-pass')}>{fmt.n(p, 1)}</span>
+      <span className={cx('num relative', side === 'a' ? 'text-[#f2837f]' : 'text-signal')}>{fmt.n(p, 1)}</span>
       <span className="num relative text-right">{fmt.int(s)}</span>
       <span className="num relative text-right text-fg-faint">{fmt.n(((p - mid) / mid) * 100, 2)}%</span>
     </div>
@@ -85,7 +85,14 @@ export default function LiquidityPage() {
   }, [d])
 
   if (error) return <ErrorNote msg={error} />
-  if (!d) return <Empty>Loading liquidity…</Empty>
+  if (!d)
+    return (
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <Skeleton className="h-28 lg:col-span-12" />
+        <Skeleton className="h-72 lg:col-span-8" />
+        <Skeleton className="h-72 lg:col-span-4" />
+      </div>
+    )
   const m = d.metrics
   const bands = stateBands(d.timeline)
 
@@ -98,36 +105,93 @@ export default function LiquidityPage() {
             Liquidity intelligence · <span className="num">{d.symbol}</span> <SourceBadge s={d.source} />
           </span>
         }
-        subtitle="Executable liquidity is read from the visible L2 book - the mark price is never treated as an executable price."
+        subtitle="Read from the visible L2 book - the mark price is never treated as executable."
         actions={<Select value={d.symbol} onChange={(s) => setSym(s)} options={d.symbols.map((s) => ({ value: s, label: s }))} />}
       >
         {m ? (
-          <div className="grid grid-cols-2 gap-5 md:grid-cols-4 xl:grid-cols-7">
-            <Stat label="Spread" value={`${fmt.n(m.spread_bps, 0)} bps`} sub="of premium" />
-            <Stat label="Spread (vol)" value={`${fmt.n(m.iv_spread_pts, 2)} pts`} sub="ask IV − bid IV" />
+          <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
+            <Stat label="Spread" value={`${fmt.n(m.iv_spread_pts, 2)} vol`} sub={`${fmt.n(m.spread_bps, 0)} bps of premium`} />
             <Stat
-              label="Spread vs baseline"
+              label="Spread vs normal"
               value={d.spread_z !== null ? `${fmt.signed(d.spread_z, 1)}σ` : '—'}
               tone={(d.spread_z ?? 0) > 3 ? '#f0524f' : undefined}
-              sub={d.spread_baseline ? `median ${fmt.n(d.spread_baseline.median, 2)} pts · n=${d.spread_baseline.n}` : 'baseline warming up'}
+              sub={d.spread_baseline ? `normal ${fmt.n(d.spread_baseline.median, 2)} vol · n=${d.spread_baseline.n}` : 'baseline warming up'}
             />
-            <Stat label="Top-of-book depth" value={`${fmt.int(m.top_bid_size)} / ${fmt.int(m.top_ask_size)}`} sub="bid / ask contracts" />
             <Stat
-              label="Depth vs baseline"
-              value={d.depth_z !== null ? `${fmt.signed(d.depth_z, 1)}σ` : '—'}
+              label="Top-of-book depth"
+              value={`${fmt.int(m.top_bid_size)} / ${fmt.int(m.top_ask_size)}`}
               tone={(d.depth_z ?? 0) < -3 ? '#f0524f' : undefined}
-              sub="log top size"
+              sub={`bid / ask · ${d.depth_z !== null ? `${fmt.signed(d.depth_z, 1)}σ vs normal` : 'warming up'}`}
             />
-            <Stat label="Depth ±2% of mid" value={`${fmt.int(m.depth_2pct_bid)} / ${fmt.int(m.depth_2pct_ask)}`} sub="bid / ask" />
             <Stat
-              label="Book imbalance (5 lvls)"
-              value={fmt.signed(m.imbalance_5, 2)}
-              sub={(m.imbalance_5 ?? 0) > 0 ? 'bid-heavy' : 'ask-heavy'}
+              label="Depth ±2% of mid"
+              value={`${fmt.int(m.depth_2pct_bid)} / ${fmt.int(m.depth_2pct_ask)}`}
+              sub={`imbalance ${fmt.signed(m.imbalance_5, 2)} (${(m.imbalance_5 ?? 0) > 0 ? 'bid-heavy' : 'ask-heavy'})`}
             />
           </div>
         ) : (
           <Empty>No order book available for this contract</Empty>
         )}
+      </Panel>
+
+      <Panel
+        className="col-span-12 lg:col-span-8"
+        title="What it costs to trade this contract now"
+        subtitle="Market orders walked through the visible book. Unfilled size is reported, never extrapolated."
+        actions={
+          <span className="flex items-center gap-2 text-[11px] text-fg-faint">
+            slippage scale
+            <span className="h-1.5 w-4 rounded-full bg-signal" />≤1 vol <span className="h-1.5 w-4 rounded-full bg-review" />1-3 <span className="h-1.5 w-4 rounded-full bg-block" />&gt;3
+          </span>
+        }
+        bodyClass="p-0"
+      >
+        <table className="data">
+          <thead>
+            <tr>
+              <th>Order</th>
+              <th>VWAP</th>
+              <th className="w-[28%]">Slippage vs mid</th>
+              <th>Cost vs mid</th>
+              <th>Levels</th>
+              <th>Fill</th>
+            </tr>
+          </thead>
+          <tbody>
+            {d.fills.map((f, i) => {
+              const sv = f.slippage_vs_mid_volpts ?? 0
+              return (
+                <tr key={i}>
+                  <td className="num whitespace-nowrap">
+                    <span className="mr-1.5 rounded bg-ink-750 px-1.5 py-0.5 text-[10.5px] font-semibold text-fg-muted">{f.side.toUpperCase()}</span>
+                    {fmt.int(f.requested)}
+                  </td>
+                  <td className="num">{fmt.n(f.vwap, 2)}</td>
+                  <td>
+                    <div className="flex items-center gap-2">
+                      <span className="num w-14 shrink-0 text-right font-semibold">{fmt.n(f.slippage_vs_mid_volpts, 2)}</span>
+                      <div className="min-w-16 flex-1">
+                        <Meter value={sv} max={4} color={sv > 3 ? '#f0524f' : sv > 1 ? '#f2b33d' : '#5eb1ff'} />
+                      </div>
+                    </div>
+                    <div className="num mt-0.5 pl-16 text-[10.5px] text-fg-faint">{fmt.n(f.slippage_vs_mid_bps, 0)} bps</div>
+                  </td>
+                  <td className="num font-semibold">{fmt.usd(f.cost_vs_mid_usd)}</td>
+                  <td className="num">{f.levels_consumed}</td>
+                  <td className="text-[11.5px]">
+                    {f.fully_filled ? (
+                      <span className="text-fg-muted">filled</span>
+                    ) : (
+                      <span className="text-block" title={f.warnings.join(' ')}>
+                        {fmt.int(f.unfilled)} unfilled
+                      </span>
+                    )}
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
       </Panel>
 
       <Panel className="col-span-12 lg:col-span-4" title="L2 order book" subtitle="Top 10 levels per side">
@@ -136,54 +200,8 @@ export default function LiquidityPage() {
 
       <Panel
         className="col-span-12 lg:col-span-8"
-        title="Execution-cost simulation"
-        subtitle="Market order walked through visible depth: VWAP, slippage vs mid (bps of premium and implied-vol points) and USD cost. Unfilled size is reported, never extrapolated."
-        bodyClass="p-0"
-      >
-        <table className="data">
-          <thead>
-            <tr>
-              <th>Side</th>
-              <th>Size</th>
-              <th>VWAP</th>
-              <th>Slip (bps)</th>
-              <th>Slip (vol pts)</th>
-              <th>Cost vs mid</th>
-              <th>Levels</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {d.fills.map((f, i) => (
-              <tr key={i}>
-                <td className={f.side === 'buy' ? 'text-pass' : 'text-block'}>{f.side.toUpperCase()}</td>
-                <td className="num">{fmt.int(f.requested)}</td>
-                <td className="num">{fmt.n(f.vwap, 2)}</td>
-                <td className="num">{fmt.n(f.slippage_vs_mid_bps, 0)}</td>
-                <td className={cx('num', (f.slippage_vs_mid_volpts ?? 0) > 3 ? 'text-block' : (f.slippage_vs_mid_volpts ?? 0) > 1 ? 'text-review' : '')}>
-                  {fmt.n(f.slippage_vs_mid_volpts, 2)}
-                </td>
-                <td className="num">{fmt.usd(f.cost_vs_mid_usd)}</td>
-                <td className="num">{f.levels_consumed}</td>
-                <td className="text-[11.5px]">
-                  {f.fully_filled ? (
-                    <span className="text-fg-muted">filled</span>
-                  ) : (
-                    <span className="text-block" title={f.warnings.join(' ')}>
-                      {fmt.int(f.unfilled)} unfilled - insufficient visible depth
-                    </span>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </Panel>
-
-      <Panel
-        className="col-span-12 lg:col-span-8"
         title="Liquidity deterioration timeline"
-        subtitle="Market-level near-ATM spread (vol pts) and log10 top-of-book depth; shaded = non-CALM state"
+        subtitle="Near-ATM spread and log10 top depth · shaded = non-CALM state"
         actions={<Legend items={[{ label: 'Spread (vol pts)', color: '#f28b3d' }, { label: 'Depth (log10)', color: '#5eb1ff' }]} />}
       >
         <ResponsiveContainer width="100%" height={230}>

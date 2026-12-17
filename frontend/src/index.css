@@ -2,23 +2,30 @@
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/jetbrains-mono";
 
+/* ------------------------------------------------------------------ design tokens
+   Dark, low-chroma surfaces; colour is reserved for meaning:
+   signal = primary action/selection, model = ML/AI, pass/review/block = decisions ONLY,
+   sim/live/hist = data provenance. */
 @theme {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 
-  --color-ink-950: #07090c;
-  --color-ink-900: #0b0e12;
-  --color-ink-850: #0f1318;
-  --color-ink-800: #131920;
-  --color-ink-750: #182029;
-  --color-ink-700: #1f2833;
-  --color-ink-600: #2a3542;
-  --color-ink-500: #3b4757;
+  /* surfaces (darkest -> raised) */
+  --color-ink-950: #070a0d;
+  --color-ink-900: #0a0d11; /* page */
+  --color-ink-850: #0e1217; /* panel */
+  --color-ink-800: #131920; /* raised / inputs */
+  --color-ink-750: #171e27; /* hover */
+  --color-ink-700: #1d2530; /* hairline borders */
+  --color-ink-600: #283240; /* strong borders */
+  --color-ink-500: #3a4656;
 
-  --color-fg: #e6ebf1;
-  --color-fg-muted: #93a0b1;
-  --color-fg-faint: #5f6b7b;
+  /* text (AA on ink-850: fg 15:1, muted 7.6:1, faint 4.7:1) */
+  --color-fg: #e8edf3;
+  --color-fg-muted: #9ba7b7;
+  --color-fg-faint: #78849a;
 
+  /* semantic */
   --color-signal: #5eb1ff;
   --color-model: #a48bfa;
   --color-pass: #2fbf71;
@@ -28,6 +35,14 @@
   --color-sim: #e8a33c;
   --color-hist: #6fa8ff;
   --color-live: #34d399;
+  --color-ok: #3fb8a0; /* non-decision success (verification, saved) */
+
+  --radius-panel: 10px;
+  --radius-control: 7px;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-fade-in: fadein 0.2s var(--ease-out) both;
+  --animate-reveal: reveal 0.24s var(--ease-out) both;
 }
 
 @layer base {
@@ -37,7 +52,7 @@
     height: 100%;
   }
   body {
-    @apply bg-ink-900 text-fg font-sans antialiased;
+    @apply bg-ink-900 font-sans text-[13.5px] text-fg antialiased;
     font-feature-settings: "cv11", "ss01";
   }
   ::selection {
@@ -45,39 +60,62 @@
   }
   * {
     scrollbar-width: thin;
-    scrollbar-color: #2a3542 transparent;
+    scrollbar-color: #283240 transparent;
+  }
+  :focus-visible {
+    outline: 2px solid rgba(94, 177, 255, 0.75);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  button:not(:disabled),
+  [role="tab"],
+  summary {
+    cursor: pointer;
   }
 }
 
 .num {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
 }
 
 .panel {
-  @apply rounded-xl border border-ink-700/80 bg-ink-850;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.02) inset;
+  @apply border border-ink-700 bg-ink-850;
+  border-radius: var(--radius-panel);
 }
 
 .label {
-  @apply text-[11px] font-medium uppercase tracking-[0.08em] text-fg-faint;
+  @apply text-[11px] font-medium tracking-[0.06em] text-fg-faint uppercase;
 }
 
+/* ------------------------------------------------------------------ motion (150-250 ms, state changes only) */
 .fade-in {
-  animation: fadein 0.35s ease-out both;
+  animation: fadein 0.2s var(--ease-out) both;
+}
+.reveal {
+  animation: reveal 0.24s var(--ease-out) both;
 }
 @keyframes fadein {
   from {
     opacity: 0;
-    transform: translateY(3px);
+    transform: translateY(2px);
   }
   to {
     opacity: 1;
     transform: none;
   }
 }
-
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
 .pulse-dot {
   animation: pulse 2s ease-in-out infinite;
 }
@@ -90,28 +128,120 @@
     opacity: 0.35;
   }
 }
+.skeleton {
+  @apply rounded-md bg-ink-750;
+  background-image: linear-gradient(90deg, transparent 0, rgba(255, 255, 255, 0.035) 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+.spin {
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 
+/* collapsible body: animates height without measuring */
+.collapse-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.2s var(--ease-out);
+}
+.collapse-body[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+.collapse-body > div {
+  overflow: hidden;
+}
+
+/* css-only tooltip: wrapper gets .tip, bubble gets .tip-bubble */
+.tip {
+  position: relative;
+  display: inline-flex;
+}
+.tip-bubble {
+  @apply pointer-events-none absolute z-50 w-max max-w-[300px] rounded-md border border-ink-600 bg-ink-800 px-2.5 py-1.5 text-left text-[11.5px] leading-snug font-normal tracking-normal text-fg-muted normal-case shadow-lg;
+  left: 50%;
+  top: calc(100% + 6px);
+  opacity: 0;
+  transform: translate(-50%, -2px);
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
+}
+.tip:hover > .tip-bubble,
+.tip:focus-within > .tip-bubble {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.tip-bubble[data-align="end"] {
+  left: auto;
+  right: 0;
+  transform: translateY(-2px);
+}
+.tip:hover > .tip-bubble[data-align="end"],
+.tip:focus-within > .tip-bubble[data-align="end"] {
+  transform: none;
+}
+
+/* ------------------------------------------------------------------ tables */
 table.data {
   @apply w-full border-collapse text-[12.5px];
 }
 table.data th {
-  @apply sticky top-0 z-10 bg-ink-850 px-2.5 py-2 text-left text-[10.5px] font-semibold uppercase tracking-wider text-fg-faint;
-  box-shadow: inset 0 -1px 0 #1f2833;
+  @apply sticky top-0 z-10 bg-ink-850 px-3 py-2 text-left text-[10.5px] font-semibold tracking-wider whitespace-nowrap text-fg-faint uppercase;
+  box-shadow: inset 0 -1px 0 #1d2530;
 }
 table.data td {
-  @apply border-b border-ink-750 px-2.5 py-1.5;
+  @apply border-b border-ink-700/70 px-3 py-[7px];
+}
+table.data tbody tr {
+  transition: background-color 0.12s ease;
 }
 table.data tbody tr:hover td {
-  @apply bg-ink-800;
+  @apply bg-ink-800/80;
+}
+table.data tbody tr:last-child td {
+  border-bottom: 0;
 }
 
+/* ------------------------------------------------------------------ charts */
 .recharts-cartesian-grid line {
-  stroke: #1c242e;
+  stroke: #19212b;
 }
 .recharts-text {
-  fill: #6b7787;
+  fill: #78849a;
   font-size: 11px;
 }
 .recharts-tooltip-wrapper {
   outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* small screens: wide tables scroll inside their panel instead of overflowing the page */
+@media (max-width: 1023px) {
+  table.data {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
 }

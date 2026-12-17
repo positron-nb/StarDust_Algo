@@ -51,7 +51,7 @@ export const fmt = {
 }
 
 export const STATE_META: Record<string, { label: string; color: string; short: string }> = {
-  CALM: { label: 'Calm', color: '#2fbf71', short: 'CALM' },
+  CALM: { label: 'Calm', color: '#3fb8a0', short: 'CALM' },
   ELEVATED_VOLATILITY: { label: 'Elevated volatility', color: '#f2b33d', short: 'ELEV VOL' },
   IV_DISLOCATION: { label: 'IV dislocation', color: '#a48bfa', short: 'IV DISLOC' },
   LIQUIDITY_STRESS: { label: 'Liquidity stress', color: '#f28b3d', short: 'LIQ STRESS' },

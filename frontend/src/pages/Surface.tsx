@@ -2,7 +2,7 @@ import { cx } from '../lib/cx'
 import { useMemo, useState } from 'react'
 import { CartesianGrid, ComposedChart, Line, ResponsiveContainer, Scatter, Tooltip, XAxis, YAxis } from 'recharts'
 import { TT_STYLE } from '../components/chartUtils'
-import {Empty, ErrorNote, Input, Panel, Select, SourceBadge } from '../components/ui'
+import { Empty, ErrorNote, Input, LoadingBlock, Panel, Select, Skeleton, SourceBadge } from '../components/ui'
 import type { Chain, Quote } from '../lib/api'
 import { fmt, ivColor } from '../lib/format'
 import { useApi, useStore } from '../lib/store'
@@ -47,7 +47,14 @@ interface Surface {
   fit_quality: number
 }
 
-function Heatmap({ s }: { s: Surface }) {
+function textOn(bg: string) {
+  const m = bg.match(/\d+/g)
+  if (!m) return '#f4f7fb'
+  const [r, g, b] = m.map(Number)
+  return 0.299 * r + 0.587 * g + 0.114 * b > 150 ? '#0a0d11' : '#f4f7fb'
+}
+
+function Heatmap({ s, active, onPick }: { s: Surface; active: string | null; onPick: (e: string) => void }) {
   const vals = s.grid.iv_pct.flat().filter((v): v is number => v !== null)
   const lo = Math.min(...vals)
   const hi = Math.max(...vals)
@@ -59,7 +66,8 @@ function Heatmap({ s }: { s: Surface }) {
   }
   return (
     <div>
-      <div className="grid gap-[3px]" style={{ gridTemplateColumns: `88px repeat(${s.grid.moneyness.length}, minmax(0,1fr))` }}>
+      <div className="overflow-x-auto pb-1">
+      <div className="grid min-w-[560px] gap-[3px]" style={{ gridTemplateColumns: `92px repeat(${s.grid.moneyness.length}, minmax(0,1fr))` }}>
         <div />
         {s.grid.moneyness.map((m) => (
           <div key={m} className="num pb-1 text-center text-[10px] text-fg-faint">
@@ -70,10 +78,19 @@ function Heatmap({ s }: { s: Surface }) {
           const sm = s.smiles[i]
           const dk = (dislocByExp.get(e) ?? []).map((K) => K / sm.forward)
           return [
-            <div key={`l${e}`} className="flex items-center justify-between pr-2 text-[11px]">
+            <button
+              key={`l${e}`}
+              type="button"
+              onClick={() => onPick(e)}
+              title="Show this expiry's smile and chain"
+              className={cx(
+                'flex items-center justify-between rounded-[4px] pr-2 pl-1.5 text-left text-[11px] transition-colors',
+                active === e ? 'bg-signal/12 text-fg' : 'text-fg-muted hover:bg-ink-800 hover:text-fg',
+              )}
+            >
               <span className="font-medium">{fmt.expiry(e)}</span>
               <span className="num text-fg-faint">{sm.tte_days.toFixed(1)}d</span>
-            </div>,
+            </button>,
             ...s.grid.iv_pct[i].map((v, j) => {
               const m = s.grid.moneyness[j]
               const hot = dk.some((x) => Math.abs(x - m) < 0.0125)
@@ -81,10 +98,14 @@ function Heatmap({ s }: { s: Surface }) {
                 <div
                   key={`${e}${j}`}
                   title={v === null ? 'outside quoted strikes (no extrapolation)' : `${fmt.expiry(e)} · K/F ${m.toFixed(3)} · IV ${v.toFixed(1)}%`}
-                  className={cx('num flex h-8 items-center justify-center rounded-[4px] text-[10px] font-medium', hot && 'ring-2 ring-block')}
+                  className={cx(
+                    'num flex h-9 items-center justify-center rounded-[4px] text-[11px] font-semibold',
+                    hot && 'ring-2 ring-block ring-offset-1 ring-offset-ink-850',
+                    active === e ? 'opacity-100' : active ? 'opacity-80' : '',
+                  )}
                   style={{
                     background: v === null ? 'repeating-linear-gradient(45deg,#11161c,#11161c 4px,#151b22 4px,#151b22 8px)' : ivColor(v, lo, hi),
-                    color: v === null ? 'transparent' : '#f4f7fb',
+                    color: v === null ? 'transparent' : textOn(ivColor(v, lo, hi)),
                   }}
                 >
                   {v === null ? '' : v.toFixed(0)}
@@ -94,7 +115,8 @@ function Heatmap({ s }: { s: Surface }) {
           ]
         })}
       </div>
-      <div className="mt-3 flex items-center gap-3 text-[11px] text-fg-faint">
+      </div>
+      <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px] text-fg-faint">
         <span>strike / forward (%) →</span>
         <div className="h-2 w-40 rounded" style={{ background: `linear-gradient(90deg, ${ivColor(0, 0, 1)}, ${ivColor(0.5, 0, 1)}, ${ivColor(1, 0, 1)})` }} />
         <span className="num">
@@ -151,44 +173,54 @@ function ChainTable({ chain, expiry, kLo, kHi, flagged }: { chain: Chain; expiry
     if (!q) return Array.from({ length: 7 }, (_, i) => <td key={`${side}${i}`} className="text-fg-faint">—</td>)
     const f = flagged.has(q.symbol)
     const sel = selectedSymbol === q.symbol
-    const c = cx('num cursor-pointer', sel && 'bg-signal/10', f && 'text-block')
+    const c = cx('num cursor-pointer hover:!bg-signal/10', sel && '!bg-signal/15 text-fg', f && 'text-block')
     const click = () => selectContract(q.symbol, true)
+    const tip = `${q.symbol} - click to preflight`
     return [
-      <td key="b" className={c} onClick={click}>{fmt.n(q.best_bid, 1)}</td>,
-      <td key="a" className={c} onClick={click}>{fmt.n(q.best_ask, 1)}</td>,
-      <td key="iv" className={c} onClick={click}>{fmt.iv(q.mark_iv)}</td>,
-      <td key="d" className={c} onClick={click}>{fmt.n(q.delta, 3)}</td>,
-      <td key="g" className={c} onClick={click}>{fmt.sci(q.gamma, 2)}</td>,
-      <td key="v" className={c} onClick={click}>{fmt.n(q.vega, 2)}</td>,
-      <td key="t" className={c} onClick={click}>{fmt.n(q.theta, 1)}</td>,
+      <td key="b" className={c} onClick={click} title={tip}>{fmt.n(q.best_bid, 1)}</td>,
+      <td key="a" className={c} onClick={click} title={tip}>{fmt.n(q.best_ask, 1)}</td>,
+      <td key="iv" className={c} onClick={click} title={tip}>{fmt.iv(q.mark_iv)}</td>,
+      <td key="d" className={c} onClick={click} title={tip}>{fmt.n(q.delta, 3)}</td>,
+      <td key="g" className={c} onClick={click} title={tip}>{fmt.sci(q.gamma, 2)}</td>,
+      <td key="v" className={c} onClick={click} title={tip}>{fmt.n(q.vega, 2)}</td>,
+      <td key="t" className={c} onClick={click} title={tip}>{fmt.n(q.theta, 1)}</td>,
     ].concat(side === 'call' ? [<td key="oi" className="num text-fg-faint">{fmt.int(q.oi_contracts)}</td>] : [])
   }
   return (
-    <div className="max-h-[460px] overflow-auto">
+    <div className="max-h-[520px] overflow-auto">
       <table className="data">
         <thead>
           <tr>
-            <th className="text-pass">Bid</th>
-            <th className="text-pass">Ask</th>
-            <th className="text-pass">IV%</th>
-            <th className="text-pass">Δ</th>
-            <th className="text-pass">Γ</th>
-            <th className="text-pass">Vega</th>
-            <th className="text-pass">Θ/day</th>
-            <th className="text-pass">OI</th>
-            <th className="text-center">Strike</th>
-            <th className="text-block">Bid</th>
-            <th className="text-block">Ask</th>
-            <th className="text-block">IV%</th>
-            <th className="text-block">Δ</th>
-            <th className="text-block">Γ</th>
-            <th className="text-block">Vega</th>
-            <th className="text-block">Θ/day</th>
+            <th colSpan={8} className="!text-center !text-fg-muted">
+              Calls
+            </th>
+            <th className="!text-center">ATM ≈ {fmt.int(chain.spot)}</th>
+            <th colSpan={7} className="!text-center !text-fg-muted">
+              Puts
+            </th>
+          </tr>
+          <tr>
+            <th className="!top-[33px]">Bid</th>
+            <th className="!top-[33px]">Ask</th>
+            <th className="!top-[33px]">IV%</th>
+            <th className="!top-[33px]">Δ</th>
+            <th className="!top-[33px]">Γ</th>
+            <th className="!top-[33px]">Vega</th>
+            <th className="!top-[33px]">Θ/day</th>
+            <th className="!top-[33px]">OI</th>
+            <th className="!top-[33px] text-center">Strike</th>
+            <th className="!top-[33px]">Bid</th>
+            <th className="!top-[33px]">Ask</th>
+            <th className="!top-[33px]">IV%</th>
+            <th className="!top-[33px]">Δ</th>
+            <th className="!top-[33px]">Γ</th>
+            <th className="!top-[33px]">Vega</th>
+            <th className="!top-[33px]">Θ/day</th>
           </tr>
         </thead>
         <tbody>
           {rows.map(([K, r]) => (
-            <tr key={K} className={Math.abs(K - chain.spot) / chain.spot < 0.004 ? 'bg-ink-800/60' : ''}>
+            <tr key={K} className={cx(Math.abs(K - chain.spot) / chain.spot < 0.004 && '[&>td]:!bg-ink-750')}>
               {cell(r.call, 'call')}
               <td className="num bg-ink-800 text-center font-semibold">{fmt.int(K)}</td>
               {cell(r.put, 'put')}
@@ -201,7 +233,7 @@ function ChainTable({ chain, expiry, kLo, kHi, flagged }: { chain: Chain; expiry
 }
 
 export default function SurfacePage() {
-  const { status, underlying } = useStore()
+  const { status, underlying, selectContract } = useStore()
   const v = status!.version
   const surf = useApi<Surface>(`/market/${underlying}/surface`, [v, underlying])
   const chain = useApi<Chain>(`/market/${underlying}/chain`, [v, underlying])
@@ -216,14 +248,18 @@ export default function SurfacePage() {
 
   return (
     <div className="grid grid-cols-12 gap-4">
-      <ErrorNote msg={surf.error || chain.error} />
+      {(surf.error || chain.error) && (
+        <div className="col-span-12">
+          <ErrorNote msg={surf.error || chain.error} />
+        </div>
+      )}
       <Panel
         className="col-span-12 xl:col-span-7"
         title="Implied-volatility surface"
-        subtitle="Per-expiry SVI fit of mark IV on OTM contracts (quadratic fallback, no fit under 3 clean quotes). Rows = expiry, columns = strike / forward."
+        subtitle="Per-expiry SVI fit of mark IV on OTM contracts (quadratic fallback, no fit under 3 clean quotes). Rows = expiry (click to inspect), columns = strike / forward."
         actions={s && <SourceBadge s={s.source} />}
       >
-        {s ? <Heatmap s={s} /> : <Empty>Fitting surface…</Empty>}
+        {s ? <Heatmap s={s} active={expiry} onPick={setExp} /> : <Skeleton className="h-72 w-full" />}
       </Panel>
 
       <Panel
@@ -310,11 +346,11 @@ export default function SurfacePage() {
           <div className="flex flex-wrap gap-4 px-4 py-3 text-[12px] text-fg-muted">
             <span>
               Term structure:{' '}
-              {s.term_inverted ? <b className="text-review">inverted (front ATM &gt; next by 2+ pts)</b> : <span className="text-pass">upward/flat</span>}
+              {s.term_inverted ? <b className="text-review">inverted (front ATM &gt; next by 2+ pts)</b> : <span className="!top-[33px]">upward/flat</span>}
             </span>
             <span>
               Calendar-arbitrage checks:{' '}
-              {s.calendar_violations.length ? <b className="text-block">{s.calendar_violations.length} violation(s)</b> : <span className="text-pass">none</span>}
+              {s.calendar_violations.length ? <b className="!top-[33px]">{s.calendar_violations.length} violation(s)</b> : <span className="!top-[33px]">none</span>}
             </span>
             <span>
               Fit quality <span className="num text-fg">{s.fit_quality.toFixed(2)}</span>
@@ -335,7 +371,7 @@ export default function SurfacePage() {
             </thead>
             <tbody>
               {s.dislocations.map((d) => (
-                <tr key={d.symbol}>
+                <tr key={d.symbol} className="cursor-pointer" title="Click to preflight" onClick={() => selectContract(d.symbol, true)}>
                   <td className="num">{d.symbol}</td>
                   <td className="num text-block">{fmt.signed(d.residual_pts, 2)} pts</td>
                   <td className="num">{fmt.signed(d.residual_z, 1)}</td>
@@ -351,23 +387,47 @@ export default function SurfacePage() {
       <Panel
         className="col-span-12"
         title="Options chain"
-        subtitle="Calls left, puts right. Greeks per 1 unit of underlying (vega USD/vol pt, theta USD/day) as published by Delta. Click a contract to preflight it."
+        subtitle="Click any price to preflight that contract. Greeks per 1 unit of underlying (vega USD/vol pt, theta USD/day) as published by Delta; red = dislocated."
         actions={
           chain.data && (
             <div className="flex items-end gap-2">
-              <Select
-                value={expiry ?? chain.data.expiries[0]}
-                onChange={(e) => setExp(e)}
-                options={chain.data.expiries.map((e) => ({ value: e, label: fmt.expiry(e) }))}
-              />
-              <Input value={kLo} onChange={(x) => setKLo(Number(x) || 0)} type="number" suffix="% lo" className="w-24" />
-              <Input value={kHi} onChange={(x) => setKHi(Number(x) || 0)} type="number" suffix="% hi" className="w-24" />
+              <Input label="Strike % lo" value={kLo} onChange={(x) => setKLo(Number(x) || 0)} type="number" className="w-24" />
+              <Input label="Strike % hi" value={kHi} onChange={(x) => setKHi(Number(x) || 0)} type="number" className="w-24" />
             </div>
           )
         }
         bodyClass="p-0"
       >
-        {chain.data && expiry ? <ChainTable chain={chain.data} expiry={expiry} kLo={kLo} kHi={kHi} flagged={flagged} /> : <Empty>Loading chain…</Empty>}
+        {chain.data && (
+          <div className="flex gap-1.5 overflow-x-auto border-b border-ink-700 px-4 py-2.5" role="tablist" aria-label="Expiry">
+            {chain.data.expiries.map((e) => {
+              const tte = chain.data!.quotes.find((q) => q.expiry === e)?.tte_days
+              const on = e === expiry
+              return (
+                <button
+                  key={e}
+                  role="tab"
+                  aria-selected={on}
+                  onClick={() => setExp(e)}
+                  className={cx(
+                    'flex h-8 shrink-0 items-center gap-1.5 rounded-[7px] border px-2.5 text-[12px] transition-colors duration-150',
+                    on ? 'border-signal/60 bg-signal/10 text-fg' : 'border-ink-600 text-fg-muted hover:border-ink-500 hover:text-fg',
+                  )}
+                >
+                  {fmt.expiry(e)}
+                  {tte !== undefined && <span className="num text-[10.5px] text-fg-faint">{tte.toFixed(1)}d</span>}
+                </button>
+              )
+            })}
+          </div>
+        )}
+        {chain.data && expiry ? (
+          <ChainTable chain={chain.data} expiry={expiry} kLo={kLo} kHi={kHi} flagged={flagged} />
+        ) : (
+          <div className="p-4">
+            <LoadingBlock rows={6} />
+          </div>
+        )}
       </Panel>
     </div>
   )

@@ -1,7 +1,7 @@
 import { cx } from '../lib/cx'
-import { RotateCcw } from 'lucide-react'
+import { FlaskConical, RotateCcw, Wallet } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import {Button, Empty, ErrorNote, Input, Meter, Panel, Segmented, Select, SourceBadge, Stat } from '../components/ui'
+import { Button, Empty, ErrorNote, Input, LoadingBlock, Meter, Panel, Segmented, Select, SourceBadge, Stat } from '../components/ui'
 import { api } from '../lib/api'
 import { fmt } from '../lib/format'
 import { useApi, useStore } from '../lib/store'
@@ -47,7 +47,7 @@ interface StressRes {
 
 function pnlColor(v: number, scale: number) {
   const t = Math.max(-1, Math.min(1, v / scale))
-  return t >= 0 ? `rgba(47,191,113,${0.1 + 0.5 * t})` : `rgba(240,82,79,${0.1 + 0.55 * -t})`
+  return t >= 0 ? `rgba(63,184,160,${0.08 + 0.42 * t})` : `rgba(240,82,79,${0.08 + 0.5 * -t})`
 }
 
 function GridTable({ g, scale, view }: { g: Grid; scale: number; view: 'approx' | 'full' | 'error' }) {
@@ -55,7 +55,8 @@ function GridTable({ g, scale, view }: { g: Grid; scale: number; view: 'approx' 
   const ivs = [...new Set(g.cells.map((c) => c.div_pts))].sort((a, b) => b - a)
   const get = (s: number, v: number) => g.cells.find((c) => c.ds_pct === s && c.div_pts === v)!
   return (
-    <div className="grid gap-[3px]" style={{ gridTemplateColumns: `78px repeat(${spots.length}, minmax(0,1fr))` }}>
+    <div className="overflow-x-auto pb-1">
+    <div className="grid min-w-[620px] gap-[3px]" style={{ gridTemplateColumns: `78px repeat(${spots.length}, minmax(0,1fr))` }}>
       <div className="label self-end pb-1">IV ↓ / spot →</div>
       {spots.map((s) => (
         <div key={s} className="num pb-1 text-center text-[11px] text-fg-muted">
@@ -74,7 +75,7 @@ function GridTable({ g, scale, view }: { g: Grid; scale: number; view: 'approx' 
             <div
               key={`${s}${v}`}
               title={`Greek approx ${fmt.usd(c.pnl_greek_approx)} · full BS reval ${fmt.usd(c.pnl_full_reval)} · error ${fmt.usd(c.approx_error)}`}
-              className={cx('num flex h-10 items-center justify-center rounded-[5px] text-[12px] font-medium', worst && 'ring-2 ring-block')}
+              className={cx('num flex h-10 min-w-[64px] items-center justify-center rounded-[5px] text-[12px] font-medium text-fg transition-transform duration-150 hover:scale-[1.04]', worst && 'ring-2 ring-block ring-offset-1 ring-offset-ink-850')}
               style={{ background: val === null ? '#151b22' : pnlColor(val, view === 'error' ? scale / 5 : scale) }}
             >
               {fmt.usd(val)}
@@ -82,6 +83,7 @@ function GridTable({ g, scale, view }: { g: Grid; scale: number; view: 'approx' 
           )
         }),
       ])}
+    </div>
     </div>
   )
 }
@@ -134,38 +136,72 @@ export default function StressLab() {
     stress_loss_usd: 'Worst stress-cell loss (USD)',
   }
 
+  const real = p?.source === 'account'
+  const loadReal = () =>
+    api
+      .post(`/account/${underlying}/load-positions`)
+      .then(() => {
+        pf.reload()
+        toast('Loaded real positions from your Delta account', 'ok')
+      })
+      .catch((e) => toast((e as Error).message, 'error'))
+
   return (
     <div className="grid grid-cols-12 gap-4">
-      <ErrorNote msg={pf.error || err} />
+      {(pf.error || err) && (
+        <div className="col-span-12">
+          <ErrorNote msg={pf.error || err} />
+        </div>
+      )}
+      {p && (
+        <div
+          role="status"
+          className={cx(
+            'fade-in col-span-12 flex flex-wrap items-center gap-3 rounded-[10px] border px-4 py-3',
+            real ? 'border-live/45 bg-live/[0.06]' : 'border-sim/45 bg-sim/[0.07]',
+          )}
+        >
+          {real ? <Wallet size={18} className="text-live" /> : <FlaskConical size={18} className="text-sim" />}
+          <div className="min-w-0 flex-1">
+            <div className={cx('text-[13.5px] font-bold tracking-[0.06em]', real ? 'text-live' : 'text-sim')}>
+              {real ? 'REAL ACCOUNT POSITIONS' : 'SIMULATED MOCK PORTFOLIO'}
+            </div>
+            <div className="text-[12px] text-fg-muted">
+              {real
+                ? `Your ${underlying} option positions, read from your Delta account with your API key (read-only). Preflight and stress use this book.`
+                : 'Not your positions: a labelled mock book (short ~25Δ 2-day strangle + long ~28-day straddle). Preflight and stress use this book until you load yours.'}
+            </div>
+          </div>
+          {real ? (
+            <Button size="sm" variant="ghost" onClick={() => api.post(`/portfolio/${underlying}/reset`).then(() => { pf.reload(); toast('Switched back to the mock portfolio', 'ok') })}>
+              <RotateCcw size={13} /> Use mock book
+            </Button>
+          ) : (
+            <Button size="sm" onClick={loadReal} title="Read your real option positions from your Delta account (needs DELTA_API_KEY on the server)">
+              <Wallet size={13} /> Load my Delta positions
+            </Button>
+          )}
+        </div>
+      )}
       <Panel
         className="col-span-12 xl:col-span-7"
         title={
           <span className="flex items-center gap-2">
-            Portfolio exposure <SourceBadge s={p?.source === "account" ? "LIVE" : "SIMULATED"} />
+            Portfolio exposure{' '}
+            {real ? (
+              <span className="inline-flex h-[18px] items-center rounded px-1.5 text-[10px] font-bold tracking-[0.1em] text-live ring-1 ring-live/40">ACCOUNT</span>
+            ) : (
+              <SourceBadge s="SIMULATED" />
+            )}
           </span>
         }
-        subtitle={p?.source === "account" ? "Real option positions read from your Delta account with your API key (read-only)." : "Clearly-labelled mock book (short ~25Δ 2-day strangle + long ~28-day straddle). Load your real Delta positions with your API key."}
+        subtitle={real ? 'Real positions from your Delta account (read-only)' : 'Mock book - not your positions'}
         actions={
-          <div className="flex gap-2">
-            <Button
-              size="sm"
-              title="Read your real option positions from your Delta account (needs DELTA_API_KEY on the server)"
-              onClick={() =>
-                api
-                  .post(`/account/${underlying}/load-positions`)
-                  .then(() => {
-                    pf.reload()
-                    toast('Loaded real positions from your Delta account', 'ok')
-                  })
-                  .catch((e) => toast((e as Error).message, 'error'))
-              }
-            >
-              Load my Delta positions
-            </Button>
+          !real && (
             <Button size="sm" variant="ghost" onClick={() => api.post(`/portfolio/${underlying}/reset`).then(() => { pf.reload(); toast('Mock portfolio reset', 'ok') })}>
-              <RotateCcw size={13} /> Mock book
+              <RotateCcw size={13} /> Reset mock
             </Button>
-          </div>
+          )
         }
         bodyClass="p-0"
       >
@@ -195,8 +231,8 @@ export default function StressLab() {
               <tbody>
                 {p.exposure.lines.map((l) => (
                   <tr key={l.symbol}>
-                    <td className="num">{l.symbol}</td>
-                    <td className={cx('num', l.quantity < 0 ? 'text-block' : 'text-pass')}>{fmt.int(l.quantity)}</td>
+                    <td className="num whitespace-nowrap">{l.symbol}</td>
+                    <td className="num">{fmt.int(l.quantity)}</td>
                     <td className="num">{fmt.n(l.underlying_units, 2)}</td>
                     <td className="num">{fmt.n(l.mark, 1)}</td>
                     <td className="num">{fmt.iv(l.iv)}</td>
@@ -211,7 +247,9 @@ export default function StressLab() {
             {p.exposure.limitations.length > 0 && <div className="px-4 py-2 text-[11.5px] text-review">{p.exposure.limitations.join(' · ')}</div>}
           </>
         ) : (
-          <Empty>Loading…</Empty>
+          <div className="p-4">
+            <LoadingBlock rows={5} />
+          </div>
         )}
       </Panel>
 
@@ -241,7 +279,7 @@ export default function StressLab() {
       <Panel
         className="col-span-12"
         title="Stress scenarios"
-        subtitle="dP ≈ Δ·dS + ½·Γ·dS² + Vega·dIV + Θ·dt  (dS in USD, dIV in vol points, dt in days; Delta API Greeks per 1 unit of underlying × contracts × contract value). An approximation - hover a cell to compare with full Black-Scholes repricing. Not an exchange margin calculation."
+        subtitle="Greek approximation vs. full Black-Scholes reprice. dP ≈ Δ·dS + ½·Γ·dS² + Vega·dIV + Θ·dt  (dS in USD, dIV in vol points, dt in days; Delta API Greeks per 1 unit of underlying × contracts × contract value). An approximation - hover a cell to compare with full Black-Scholes repricing. Not an exchange margin calculation."
         actions={
           <div className="flex flex-wrap items-end gap-2">
             <Select value={sym} onChange={setSym} options={(chain.data?.quotes ?? []).map((q) => ({ value: q.symbol, label: q.symbol }))} label="Proposed contract" />

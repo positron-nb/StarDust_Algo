@@ -2,7 +2,7 @@ import { Bot, ShieldCheck } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { api } from '../lib/api'
 import { cx } from '../lib/cx'
-import { Button, Panel } from './ui'
+import { Button, ErrorNote, Panel, Segmented, Skeleton } from './ui'
 
 interface BriefingResp {
   audit_id: number
@@ -42,64 +42,76 @@ export default function Briefing({ auditId }: { auditId: number }) {
 
   return (
     <Panel
-      className="col-span-12"
-      title="AI trader briefing"
-      subtitle="Claude explains the decision in plain words. It cannot change it: every number it writes is checked against the stored decision."
+      title={
+        <span className="flex items-center gap-1.5">
+          <Bot size={14} className="text-model" /> AI trader briefing
+        </span>
+      }
+      subtitle="Explains the decision. It cannot change it: every number is checked against the stored decision."
       actions={
-        <div className="flex items-center gap-2">
-          <div className="flex overflow-hidden rounded-md border border-ink-600 text-[11.5px]">
-            {(['en', 'hinglish'] as const).map((l) => (
-              <button
-                key={l}
-                className={cx('px-2.5 py-1', lang === l ? 'bg-ink-600 text-fg' : 'text-fg-muted hover:text-fg')}
-                onClick={() => {
-                  setLang(l)
-                  if (b) explain(l)
-                }}
-              >
-                {l === 'en' ? 'English' : 'Hinglish'}
-              </button>
-            ))}
-          </div>
-          <Button onClick={() => explain()} disabled={busy}>
-            <Bot size={14} /> {busy ? 'Explaining…' : b ? 'Explain again' : 'Explain this decision'}
-          </Button>
-        </div>
+        <Segmented
+          ariaLabel="Briefing language"
+          value={lang}
+          onChange={(l) => {
+            setLang(l)
+            if (b) explain(l)
+          }}
+          options={[
+            { value: 'en', label: 'English' },
+            { value: 'hinglish', label: 'Hinglish' },
+          ]}
+        />
       }
     >
-      {err && <div className="text-[12.5px] text-block">{err}</div>}
-      {!b && !err && (
-        <div className="text-[12.5px] text-fg-faint">
-          {busy ? 'Claude is reading the stored decision…' : 'Click “Explain this decision” for a short briefing a trader can act on.'}
+      <ErrorNote msg={err} />
+      {busy && !b ? (
+        <div className="space-y-2.5" aria-busy="true" aria-label="Writing briefing">
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-11/12" />
+          <Skeleton className="h-3.5 w-2/3" />
         </div>
-      )}
-      {b && (
-        <div className="fade-in space-y-2.5">
+      ) : !b ? (
+        <div className="flex flex-col items-start gap-3">
+          <p className="text-[12.5px] text-fg-muted">A short briefing a trader can act on: what was decided, the reasons, and the next step.</p>
+          <Button onClick={() => explain()} loading={busy}>
+            <Bot size={14} /> Explain this decision
+          </Button>
+        </div>
+      ) : (
+        <div className={cx('fade-in space-y-3 transition-opacity duration-200', busy && 'opacity-50')}>
           <div className="flex flex-wrap items-center gap-2 text-[11px]">
             <span
               className={cx(
                 'inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-medium',
-                b.source === 'claude' ? 'bg-[#a48bfa]/15 text-[#c4b5fd]' : 'bg-white/5 text-fg-muted',
+                b.source === 'claude' ? 'bg-model/15 text-[#c4b5fd]' : 'bg-ink-750 text-fg-muted',
               )}
             >
               {b.source === 'claude' ? <ShieldCheck size={12} /> : null}
               {b.source === 'claude' ? `${b.model ?? 'Claude'} · numbers verified` : 'Rule-based template'}
             </span>
-            <span className="text-fg-faint">decision #{b.audit_id}</span>
-            {b.note && <span className="text-fg-faint">· {b.note}</span>}
+            <span className="num text-fg-faint">decision #{b.audit_id}</span>
           </div>
           <p className="text-[14px] leading-relaxed text-fg">{b.summary}</p>
           {b.reasons.length > 0 && (
-            <ul className="list-disc space-y-1 pl-5 text-[12.5px] text-fg-muted">
+            <ul className="space-y-1.5 text-[12.5px] text-fg-muted">
               {b.reasons.map((r, i) => (
-                <li key={i}>{r}</li>
+                <li key={i} className="flex gap-2">
+                  <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-fg-faint" />
+                  {r}
+                </li>
               ))}
             </ul>
           )}
-          <p className="text-[12.5px]">
+          <div className="rounded-[8px] border border-ink-700 bg-ink-900/60 px-3 py-2 text-[12.5px]">
             <span className="font-medium text-fg">Next step: </span>
             <span className="text-fg-muted">{b.next_step}</span>
-          </p>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            {b.note ? <span className="text-[11px] text-fg-faint">{b.note}</span> : <span />}
+            <Button size="sm" variant="ghost" onClick={() => explain()} loading={busy}>
+              Explain again
+            </Button>
+          </div>
         </div>
       )}
     </Panel>
