@@ -86,6 +86,9 @@ async def lifespan(app: FastAPI):
     global engine
     engine = AegisEngine(os.environ.get("AEGIS_AUDIT_DB", str(ROOT / "data" / "aegis_audit.db")))
     task = asyncio.create_task(ticker_loop())
+    from backend.app.briefing import warm_up
+
+    warm_up()
     yield
     task.cancel()
     if engine.live:
@@ -398,6 +401,25 @@ def audit_verify(rid: int):
         _err(e)
 
 
+class BriefingReq(BaseModel):
+    language: Literal["en", "hinglish"] = "en"
+
+
+@app.post("/api/audit/{rid}/briefing")
+def audit_briefing(rid: int, req: BriefingReq):
+    """Plain-language AI briefing of a stored decision (explains it; never changes it)."""
+    from backend.app.briefing import briefing
+
+    rec = engine.audit.get(rid)
+    if not rec or rec["kind"] != "DECISION":
+        raise HTTPException(404, "decision not found")
+    b = briefing(rid, rec["payload"], req.language)
+    engine.audit.append("EVENT", f"briefing for decision #{rid} ({b['source']})",
+                        {"event": "briefing", "decision_audit_id": rid, "source": b["source"],
+                         "model": b.get("model"), "facts_sha256": b["facts_sha256"], "note": b.get("note")})
+    return b
+
+
 @app.post("/api/audit/{rid}/approval")
 def audit_approve(rid: int, req: ApprovalReq):
     try:
@@ -461,4 +483,4 @@ if DIST.exists():
         f = DIST / path
         if path and f.is_file():
             return FileResponse(f)
-        return FileResponse(DIST / "index.html")
+        return FileResponse(DIST / "index.html", headers={"Cache-Control": "no-cache"})  # always load the newest build

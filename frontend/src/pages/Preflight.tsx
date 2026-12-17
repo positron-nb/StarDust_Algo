@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { TT_STYLE } from '../components/chartUtils'
 import Alternatives from '../components/Alternatives'
+import Briefing from '../components/Briefing'
 import {Button, DecisionBadge, Empty, ErrorNote, Input, Kv, Panel, ScoreRing, Select, SourceBadge, StateBadge } from '../components/ui'
 import { api, type Assessment, type Chain } from '../lib/api'
 import { DECISION_COLOR, FEATURE_LABEL, fmt } from '../lib/format'
@@ -239,6 +240,8 @@ export default function PreflightPage() {
               <ScoreRing score={a.model_confidence * 100} label="Model confidence" color="#a48bfa" />
             </div>
           </section>
+
+          <Briefing auditId={a.audit_id} />
 
           <Alternatives
             a={a}

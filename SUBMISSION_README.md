@@ -21,6 +21,7 @@ A trader tries to place a short-dated BTC or ETH options trade, for example *sel
 | Regime and novelty | **Gaussian Mixture** regimes fitted on real Delta BTC history (BIC → 4 regimes), plus **Isolation Forest** novelty |
 | Liquidity | Book-walk VWAP, order-flow imbalance (Cont, Kukanov & Stoikov) |
 | Decision | Deterministic policy: 8 weighted components plus 14 rules. ML can only make a decision **stricter**. Stale data fails closed. A risk-reducing trade is never blocked. A human always decides. |
+| Trader briefing | **Claude (Opus 5.5)** explains the stored decision in plain English or Hinglish. It never decides: every number it writes is checked against the decision record, and any unsupported number or contradiction discards the text for a rule-based template. Works without credentials (template only). |
 
 ## Value for Delta (numbers come from the running app)
 The **Value for Delta** panel on the Command Center counts, live: preflights run, the share of risky trades caught, safer alternatives offered, orders *saved* through an alternative (with the premium they keep on Delta's book), orders prepared or sent, and dangerous orders refused.

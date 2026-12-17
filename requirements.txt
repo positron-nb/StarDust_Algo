@@ -9,6 +9,7 @@ scikit-learn==1.9.1
 river==0.27.0
 SQLAlchemy==2.1.9
 httpx==0.29.0
+anthropic==2.22.0  # optional: AI trader briefing (falls back to a template without credentials)
 websockets==17.4
 # tests
 pytest==9.2.0
